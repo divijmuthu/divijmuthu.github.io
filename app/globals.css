@@ -9,8 +9,8 @@
   --gradient-mid: #e2e8f0;
   --gradient-end: #cbd5e1;
   --sidebar-bg: #ffffff;
-  /* Exterior section shell: intentionally see-through so the water shows behind. */
-  --section-bg: rgba(255, 255, 255, 0.34);
+  /* Exterior section shell: see-through enough for the water to show behind. */
+  --section-bg: rgba(255, 255, 255, 0.56);
   --section-blur: 4px;
   /* Interior item layer: fully opaque so individual entries stay crisp + readable. */
   --item-bg: #ffffff;
@@ -27,7 +27,7 @@
     --gradient-mid: #334155;
     --gradient-end: #475569;
     --sidebar-bg: #16243b;
-    --section-bg: rgba(15, 26, 46, 0.34);
+    --section-bg: rgba(15, 26, 46, 0.58);
     --item-bg: #16243b;
     --item-border: rgba(148, 163, 184, 0.16);
     --border-color: rgba(51, 65, 85, 0.7);
@@ -42,7 +42,7 @@ html[data-theme="light"] {
   --gradient-mid: #e2e8f0;
   --gradient-end: #cbd5e1;
   --sidebar-bg: #ffffff;
-  --section-bg: rgba(255, 255, 255, 0.34);
+  --section-bg: rgba(255, 255, 255, 0.56);
   --item-bg: #ffffff;
   --item-border: rgba(15, 23, 42, 0.08);
   --border-color: rgba(226, 232, 240, 0.8);
@@ -57,7 +57,7 @@ html[data-theme="evening"] {
   --gradient-mid: #f3cba6;
   --gradient-end: #e8a979;
   --sidebar-bg: #fff6ee;
-  --section-bg: rgba(255, 246, 238, 0.36);
+  --section-bg: rgba(255, 246, 238, 0.58);
   --item-bg: #fff7f0;
   --item-border: rgba(120, 64, 32, 0.12);
   --border-color: rgba(214, 168, 132, 0.7);
@@ -71,11 +71,15 @@ html[data-theme="dark"] {
   --gradient-mid: #334155;
   --gradient-end: #475569;
   --sidebar-bg: #16243b;
-  --section-bg: rgba(15, 26, 46, 0.34);
+  --section-bg: rgba(15, 26, 46, 0.58);
   --item-bg: #16243b;
   --item-border: rgba(148, 163, 184, 0.16);
   --border-color: rgba(51, 65, 85, 0.7);
   --accent: #9ec9e6;
+}
+
+html {
+  background: var(--background);
 }
 
 body {
@@ -193,7 +197,7 @@ h1, h2, h3, h4, h5, h6 {
   /* Vertical nav rail: bead markers + sliding glowing orb (mirrors sky time track) */
   .nav-rail-nav {
     --nav-row-height: 2.75rem;
-    --nav-row-gap: 0.625rem;
+    --nav-row-gap: 1.1rem;
     display: grid;
     grid-template-columns: 1.5rem 1fr;
     column-gap: 0.75rem;
@@ -202,9 +206,7 @@ h1, h2, h3, h4, h5, h6 {
 
   .nav-rail-nav__rail {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: var(--nav-row-gap);
+    align-self: stretch;
   }
 
   .nav-rail-nav__line {
@@ -224,63 +226,6 @@ h1, h2, h3, h4, h5, h6 {
     pointer-events: none;
   }
 
-  .nav-rail-nav__marker-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: var(--nav-row-height);
-    flex-shrink: 0;
-  }
-
-  .nav-rail-nav__bead {
-    display: block;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
-    background: radial-gradient(
-      circle at 35% 30%,
-      color-mix(in srgb, var(--accent) 55%, white) 0%,
-      color-mix(in srgb, var(--accent) 22%, transparent) 100%
-    );
-    box-shadow: inset 0 1px 2px color-mix(in srgb, var(--accent) 35%, white);
-    transition: opacity 0.25s ease, transform 0.25s ease;
-  }
-
-  .nav-rail-nav__orb {
-    position: absolute;
-    left: 50%;
-    top: calc(
-      var(--nav-active-index) * (var(--nav-row-height) + var(--nav-row-gap)) +
-        var(--nav-row-height) / 2 - 14px
-    );
-    z-index: 2;
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    transform: translateX(-50%);
-    background: radial-gradient(
-      circle at 38% 32%,
-      color-mix(in srgb, var(--accent) 45%, white) 0%,
-      color-mix(in srgb, var(--accent) 58%, transparent) 100%
-    );
-    box-shadow:
-      0 0 14px color-mix(in srgb, var(--accent) 72%, transparent),
-      0 0 4px color-mix(in srgb, var(--accent) 45%, white);
-    transition: top 0.38s cubic-bezier(0.34, 1.2, 0.64, 1);
-    pointer-events: none;
-  }
-
-  .nav-rail-nav__orb-core {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--accent) 30%, white);
-    box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 80%, white);
-  }
-
   .nav-rail-nav__items {
     display: flex;
     flex-direction: column;
@@ -290,7 +235,66 @@ h1, h2, h3, h4, h5, h6 {
     padding: 0;
   }
 
-  /* Left menu bars (same outer shape, no date divider) */
+  /* Hinge wrapper: pivots at the rail dot so the tag + its tied-off ring swing
+     together as one rigid body. Dormant tags hang drooped; the active tag
+     wakes and rises to nearly straight. */
+  .nav-item-hinge {
+    position: relative;
+    transform-origin: -22px 50%;
+    transition: transform 0.68s cubic-bezier(0.34, 1.56, 0.64, 1);
+    will-change: transform;
+  }
+
+  .nav-item-hinge--inactive {
+    transform: rotate(9deg);
+  }
+
+  .nav-item-hinge--inactive:hover {
+    transform: rotate(4deg);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .nav-item-hinge--active {
+    transform: rotate(2deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-item-hinge {
+      transition: none;
+      transform: none !important;
+    }
+  }
+
+  /* Ring tying the tag's end to the rail's vertical hanger dots. Sits as a
+     sibling of the clipped tag so it isn't cut off by its polygon shape. */
+  .nav-item-ring {
+    position: absolute;
+    left: -28.5px;
+    top: 50%;
+    z-index: 2;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    transform: translateY(-50%);
+    background: radial-gradient(
+      circle at 35% 30%,
+      color-mix(in srgb, var(--accent) 60%, white) 0%,
+      color-mix(in srgb, var(--accent) 24%, transparent) 100%
+    );
+    border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+    box-shadow: inset 0 1px 2px color-mix(in srgb, var(--accent) 35%, white);
+    transition: box-shadow 0.4s ease, transform 0.4s ease;
+  }
+
+  .nav-item-hinge--active .nav-item-ring {
+    box-shadow:
+      inset 0 1px 2px color-mix(in srgb, var(--accent) 45%, white),
+      0 0 6px color-mix(in srgb, var(--accent) 60%, transparent);
+    transform: translateY(-50%) scale(1.1);
+  }
+
+  /* Left menu bars: always fully readable; active/inactive is conveyed via
+     the hinge tilt, background wash and glow rather than fading out. */
   .nav-item {
     position: relative;
     width: 100%;
@@ -311,16 +315,16 @@ h1, h2, h3, h4, h5, h6 {
       12px 100%
     );
     filter: drop-shadow(0 0 0 1px color-mix(in srgb, var(--item-border) 70%, transparent));
-    transition: background-color 0.3s ease, color 0.3s ease, opacity 0.3s ease,
-      filter 0.3s ease;
+    transition: background-color 0.35s ease, color 0.35s ease,
+      opacity 0.35s ease, filter 0.5s ease;
   }
 
   .nav-item--inactive {
-    opacity: 0.6;
+    opacity: 0.88;
   }
 
   .nav-item--inactive:hover {
-    opacity: 0.9;
+    opacity: 1;
     background: color-mix(in srgb, var(--accent) 8%, transparent);
     filter: drop-shadow(0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent));
   }
@@ -413,6 +417,15 @@ a {
 }
 
 /* ----- Drifting clouds ----- */
+/* Water canvas fallback until JS paints the first frame. */
+.water-canvas {
+  background: linear-gradient(
+    165deg,
+    var(--water-top, #b4e2d4) 0%,
+    var(--water-bot, #7cc6b6) 100%
+  );
+}
+
 @keyframes ambient-cloud-drift {
   0% {
     transform: translateX(0);

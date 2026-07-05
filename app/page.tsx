@@ -5,7 +5,7 @@ import Highlights from "@/components/Highlights";
 import MediaReviewCard from "@/components/MediaReviewCard";
 import TechnicalBookCard from "@/components/TechnicalBookCard";
 import SectionHeading from "@/components/SectionHeading";
-import AmbientProvider, { SkyBand } from "@/components/AmbientBackground";
+import AmbientProvider, { SkyBand, WaterCanvas } from "@/components/AmbientBackground";
 import { content } from "@/data/content";
 
 export default function Home() {
@@ -17,7 +17,9 @@ export default function Home() {
           <Sidebar />
 
           {/* Right Column - sky band + scrollable content */}
-          <main className="flex min-w-0 flex-1 flex-col lg:w-2/3 xl:w-3/4">
+          <main className="relative flex min-w-0 flex-1 flex-col lg:w-2/3 xl:w-3/4">
+            <WaterCanvas />
+            <div className="relative z-[1] flex flex-col flex-1">
             <SkyBand />
             <div className="flex-1 -mt-2 px-6 pb-6 pt-0 lg:px-12 lg:pb-12">
           {/* Highlights Section */}
@@ -97,6 +99,7 @@ export default function Home() {
               </div>
             </section>
           )}
+            </div>
             </div>
           </main>
         </div>

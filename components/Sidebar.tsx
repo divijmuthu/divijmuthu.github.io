@@ -184,16 +184,6 @@ export default function Sidebar() {
         >
           <div className="nav-rail-nav__rail" aria-hidden>
             <div className="nav-rail-nav__line" />
-            {navItems.map((item) => (
-              <div key={item.id} className="nav-rail-nav__marker-row">
-                {activeSection !== item.id && (
-                  <span className="nav-rail-nav__bead" />
-                )}
-              </div>
-            ))}
-            <div className="nav-rail-nav__orb">
-              <span className="nav-rail-nav__orb-core" />
-            </div>
           </div>
 
           <ul className="nav-rail-nav__items">
@@ -201,14 +191,21 @@ export default function Sidebar() {
               const isActive = activeSection === item.id;
               return (
                 <li key={item.id}>
-                  <button
-                    onClick={() => scrollToSection(item.id)}
-                    className={`nav-item text-base ${
-                      isActive ? "nav-item--active" : "nav-item--inactive"
+                  <div
+                    className={`nav-item-hinge ${
+                      isActive ? "nav-item-hinge--active" : "nav-item-hinge--inactive"
                     }`}
                   >
-                    {item.label}
-                  </button>
+                    <span className="nav-item-ring" aria-hidden />
+                    <button
+                      onClick={() => scrollToSection(item.id)}
+                      className={`nav-item text-base ${
+                        isActive ? "nav-item--active" : "nav-item--inactive"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  </div>
                 </li>
               );
             })}
