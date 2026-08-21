@@ -4,9 +4,16 @@ import { MediaReview } from "@/data/content";
 interface MediaReviewCardProps {
   review: MediaReview;
   span?: 1 | 2 | 3;
+  selectedType?: MediaReview["type"] | null;
+  onTypeClick?: (type: MediaReview["type"]) => void;
 }
 
-export default function MediaReviewCard({ review, span = 3 }: MediaReviewCardProps) {
+export default function MediaReviewCard({
+  review,
+  span = 3,
+  selectedType = null,
+  onTypeClick,
+}: MediaReviewCardProps) {
   const spanClass = span === 3 
     ? "lg:col-span-3" 
     : span === 2 
@@ -16,6 +23,10 @@ export default function MediaReviewCard({ review, span = 3 }: MediaReviewCardPro
   const isFullWidth = span === 3;
   const iconSize = isFullWidth ? "w-20 h-20" : "w-16 h-16";
   const textSize = isFullWidth ? "text-base" : "text-sm";
+  const typeActive = selectedType === review.type;
+  const typeClass = `sketch-badge sketch-badge--sm ${
+    typeActive ? "sketch-badge--active" : ""
+  }`;
 
   return (
     <div
@@ -53,11 +64,23 @@ export default function MediaReviewCard({ review, span = 3 }: MediaReviewCardPro
             </span>
           )}
         </div>
-        {review.date && (
-          <div className="flex items-center gap-2 mb-2">
+        <div className="flex flex-wrap items-center gap-1.5 mb-2">
+          {onTypeClick ? (
+            <button
+              type="button"
+              className={typeClass}
+              onClick={() => onTypeClick(review.type)}
+              aria-pressed={typeActive}
+            >
+              {review.type}
+            </button>
+          ) : (
+            <span className={typeClass}>{review.type}</span>
+          )}
+          {review.date && (
             <span className="text-xs text-foreground/70">{review.date}</span>
-          </div>
-        )}
+          )}
+        </div>
         <p className={`${textSize} text-foreground leading-relaxed`}>
           {review.review}
         </p>

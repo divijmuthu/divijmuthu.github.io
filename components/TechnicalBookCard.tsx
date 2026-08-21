@@ -5,6 +5,8 @@ import { TechnicalBook } from "@/data/content";
 interface TechnicalBookCardProps {
   book: TechnicalBook;
   span?: 1 | 2 | 3;
+  selectedTags?: string[];
+  onTagClick?: (tag: string) => void;
 }
 
 /** Renders short notes: lines with "- ", "* ", or "•" become a bullet list. */
@@ -60,7 +62,12 @@ function InlineNotes({ text, className }: { text: string; className: string }) {
   );
 }
 
-export default function TechnicalBookCard({ book, span = 3 }: TechnicalBookCardProps) {
+export default function TechnicalBookCard({
+  book,
+  span = 3,
+  selectedTags = [],
+  onTagClick,
+}: TechnicalBookCardProps) {
   const spanClass =
     span === 3 ? "lg:col-span-3" : span === 2 ? "lg:col-span-2" : "lg:col-span-1";
 
@@ -110,9 +117,31 @@ export default function TechnicalBookCard({ book, span = 3 }: TechnicalBookCardP
             {book.date}
           </p>
         )}
-        <p className={`text-xs font-medium uppercase tracking-wide text-foreground/60 mb-1`}>
-          Notes
-        </p>
+        {book.tags && book.tags.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mb-2">
+            {book.tags.map((tag) => {
+              const isActive = selectedTags.includes(tag);
+              const className = `sketch-badge sketch-badge--sm ${
+                isActive ? "sketch-badge--active" : ""
+              }`;
+              return onTagClick ? (
+                <button
+                  key={tag}
+                  type="button"
+                  className={className}
+                  onClick={() => onTagClick(tag)}
+                  aria-pressed={isActive}
+                >
+                  {tag}
+                </button>
+              ) : (
+                <span key={tag} className={className}>
+                  {tag}
+                </span>
+              );
+            })}
+          </div>
+        )}
 
         {hasPdf && (
           <a

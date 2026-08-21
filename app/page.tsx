@@ -2,8 +2,8 @@ import Sidebar from "@/components/Sidebar";
 import ProjectCard from "@/components/ProjectCard";
 import ExperienceCard from "@/components/ExperienceCard";
 import Highlights from "@/components/Highlights";
-import MediaReviewCard from "@/components/MediaReviewCard";
-import TechnicalBookCard from "@/components/TechnicalBookCard";
+import MediaReviewsSection from "@/components/MediaReviewsSection";
+import TechnicalBooksSection from "@/components/TechnicalBooksSection";
 import SectionHeading from "@/components/SectionHeading";
 import AmbientProvider, { SkyBand, WaterCanvas } from "@/components/AmbientBackground";
 import { content } from "@/data/content";
@@ -93,34 +93,12 @@ export default function Home() {
             </div>
           </section>
 
-          {/* Notes: technical reading notes */}
           {content.technicalBooks && content.technicalBooks.length > 0 && (
-            <section
-              id="notes"
-              className="mb-12 section-gradient rounded-2xl p-8 shadow-lg backdrop-blur-sm"
-            >
-              <SectionHeading>Useful Texts and Notes</SectionHeading>
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                {content.technicalBooks.map((book, idx) => (
-                  <TechnicalBookCard key={idx} book={book} span={book.span || 3} />
-                ))}
-              </div>
-            </section>
+            <TechnicalBooksSection books={content.technicalBooks} />
           )}
 
-          {/* Extras: media reviews */}
           {content.mediaReviews && content.mediaReviews.length > 0 && (
-            <section
-              id="extras"
-              className="mb-12 section-gradient rounded-2xl p-8 shadow-lg backdrop-blur-sm"
-            >
-              <SectionHeading>Media Reviews</SectionHeading>
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                {content.mediaReviews.map((review, idx) => (
-                  <MediaReviewCard key={idx} review={review} span={review.span || 3} />
-                ))}
-              </div>
-            </section>
+            <MediaReviewsSection reviews={content.mediaReviews} />
           )}
             </div>
             </div>

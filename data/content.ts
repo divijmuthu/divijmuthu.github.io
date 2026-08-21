@@ -26,6 +26,8 @@ export interface MediaReview {
 export interface TechnicalBook {
   title: string;
   icon?: string; // Path to icon/image (e.g. /images/books/cpp-logo.svg)
+  /** Topic chips used for filtering (e.g. "C++", "ML", "DSP"). */
+  tags?: string[];
   /** Short inline notes. Use lines starting with "- ", "* ", or "•" for simple bullets. */
   notes?: string;
   /** PDF (or any URL) for full write-ups — e.g. put files in /public/notes/ and use /notes/kr.pdf */
@@ -304,12 +306,14 @@ export const content: Content = {
       title: "A Tour of C++, 3rd Edition (Coming Soon!)",
       icon: "/images/books/cpp-logo.svg",
       span: 3,
+      tags: ["C++", "Languages"],
       // notesUrl: "/notes/tour-of-cpp.pdf",
     },
     {
       title: "The C Programming Language 2nd Edition(K&R)",
       icon: "/images/books/c-logo.svg",
       span: 3,
+      tags: ["C", "Languages"],
       notesUrl: "/notes/KRC_v2.pdf",
     },
   ],
