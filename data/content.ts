@@ -89,7 +89,7 @@ export const content: Content = {
   profile: {
     name: "Divij Muthu",
     tagline: "Studying EECS at UC Berkeley",
-    bio: "Welcome to my website!",
+    bio: "Welcome to my website, & thanks for stopping by!",
     image: "/images/profile.jpg",
     hobbies: ["Badminton", "Video Games", "Music"],
     social: {
@@ -103,7 +103,7 @@ export const content: Content = {
     greeting: "Hi, I'm Divij! 👋",
     points: [
       "I'm currently a student completing my Bachelor's in Electrical Engineering and Computer Sciences at UC Berkeley.",
-      "My technical interests lie at the intersection of signal processing, machine learning, and efficient software engineering targeting constrained hardware -- building performant, intelligent systems running on the edge.",
+      "My technical interests lie at the intersection of signal processing, machine learning, and efficient software engineering targeting constrained hardware — building performant, intelligent systems running on the edge.",
       "I've worked on audio at Lucid Motors and Tesla Optimus, and contributed to research on 3D image reconstruction via PMUTs in the Liwei Lin Lab.",
       "I also enjoy all forms of media, especially technical reading, games of all genres, and of course music...whether contemplative or electrifying, produced by classical analog or modern digital instruments. (or Suno, hehe.)",
       "Historical trivia and new places to travel are appreciated as well!",
