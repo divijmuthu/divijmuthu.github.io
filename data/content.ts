@@ -223,9 +223,10 @@ export const content: Content = {
       date: "April 2025 - Present",
       link: "https://linlab.me.berkeley.edu",
       description: [
-        "Built an automated data acquisition pipeline using Python, C++, and PySerial to interface with Teensy/Arduino MEGA microcontrollers, including firmware for precise sub-microsecond pulse timing, retrieving real-time oscilloscope ADC data via SPI, and signal processing via background subtraction, Butterworth filtering from SciPy.",
         "Adapted MATLAB simulation from EE367: Computational Imaging to test novel setup for 3D image reconstruction via ultrasound transducers (PMUTs), compressed sensing, and reconstruction algorithms (FISTA, ADMM-TV).",
-        "Designing a custom mixed-signal PCB in KiCad to miniaturize the system, integrating a Teensy 4.1, transmit/receive switching, signal amplification (TI VCA5807), and an 18-bit ADC into a compact device for portable deployment.",
+        "Built an automated data acquisition pipeline using Python, C++, and PySerial to interface with Teensy/Arduino MEGA microcontrollers, including firmware for precise sub-microsecond pulse timing, retrieving real-time oscilloscope ADC data via SPI, and signal processing via background subtraction, Butterworth filtering from SciPy.",
+        "Designed & validated a custom mixed-signal PCB, integrating a Teensy MCU, TR switch, amplifier, ADC, & transducers into a compact platform for portable deployment; further reducing form factor & integrating an NVIDIA Jetson for real-time reconstruction.",
+        "Prototyping learned, physics-informed reconstruction methods to improve upon current FISTA convex solver recovery.",
       ],
       tags: ["Python", "C++/Arduino","Embedded Systems", "Signal Processing", "MEMS", "Hardware and PCB Design", "KiCad"],
     },
