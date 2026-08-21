@@ -99,7 +99,7 @@ export default function Home() {
               id="notes"
               className="mb-12 section-gradient rounded-2xl p-8 shadow-lg backdrop-blur-sm"
             >
-              <SectionHeading>Notes</SectionHeading>
+              <SectionHeading>Useful Texts and Notes</SectionHeading>
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 {content.technicalBooks.map((book, idx) => (
                   <TechnicalBookCard key={idx} book={book} span={book.span || 3} />

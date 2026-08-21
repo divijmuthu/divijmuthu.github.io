@@ -14,7 +14,7 @@ function getSidebarNavItems() {
     { id: "projects", label: "Projects" },
   ];
   if (content.technicalBooks?.length) {
-    items.push({ id: "notes", label: "Notes" });
+    items.push({ id: "notes", label: "Useful Texts and Notes" });
   }
   if (content.mediaReviews?.length) {
     items.push({ id: "extras", label: "Media Reviews" });

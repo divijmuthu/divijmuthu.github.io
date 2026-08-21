@@ -208,7 +208,7 @@ export const content: Content = {
       title: "Software Development Intern",
       company: "TopSeeds LLC",
       location: "Pleasant Hill, CA",
-      date: "December 2025 - Present",
+      date: "December 2025 - May 2026",
       link: "https://www.topseedscoach.com",
       description: [
         "Architected an efficient executive recruiting pipeline on Google Cloud (GCP): developed schemas for 10 Firebase collections e.g. job posts, user connections; integrated the Gemini LLM API via Vertex AI to automate analysis for 1000s of resumes & LinkedIn profiles with Pydantic validation; deployed to production via Docker & Google Cloud Run.",
