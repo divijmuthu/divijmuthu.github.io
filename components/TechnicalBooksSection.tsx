@@ -43,7 +43,7 @@ export default function TechnicalBooksSection({ books }: { books: TechnicalBook[
       id="notes"
       className="mb-12 section-gradient rounded-2xl p-8 shadow-lg backdrop-blur-sm"
     >
-      <SectionHeading>Useful Texts and Notes</SectionHeading>
+      <SectionHeading>Technical Materials</SectionHeading>
       {tagOptions.length > 0 && (
         <FilterBar
           options={tagOptions}

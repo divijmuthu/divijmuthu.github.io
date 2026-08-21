@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { FileText } from "lucide-react";
+import { Book, FileText } from "lucide-react";
 import { TechnicalBook } from "@/data/content";
 
 interface TechnicalBookCardProps {
@@ -96,10 +96,12 @@ export default function TechnicalBookCard({
             />
           </div>
         ) : (
-          <div
-            className={`w-full h-full bg-gradient-to-br from-slate-200 to-slate-300 rounded-lg flex items-center justify-center shadow-sm ${iconSize}`}
-          >
-            <span className={isFullWidth ? "text-3xl" : "text-2xl"}>📘</span>
+          <div className="flex h-full w-full items-center justify-center rounded-lg shadow-sm bg-[color-mix(in_srgb,var(--item-bg)_82%,var(--accent)_18%)]">
+            <Book
+              className={`${isFullWidth ? "w-10 h-10" : "w-8 h-8"} text-[var(--accent)]`}
+              strokeWidth={1.6}
+              aria-hidden
+            />
           </div>
         )}
       </div>
@@ -166,8 +168,8 @@ export default function TechnicalBookCard({
         )}
 
         {showPlaceholder && (
-          <p className={`${textSize} text-foreground/45 italic min-h-[2.5rem]`}>
-            Add notes in content, or set notesUrl to a PDF in /public/notes/
+          <p className={`${textSize} text-foreground/45 italic`}>
+            Notes coming soon!
           </p>
         )}
       </div>
