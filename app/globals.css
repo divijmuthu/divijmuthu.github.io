@@ -283,11 +283,6 @@ h1, h2, h3, h4, h5, h6 {
     transform: rotate(-2deg);
   }
 
-  .nav-item-hinge--active,
-  .nav-item-hinge--active:hover {
-    transform: rotate(0deg);
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .nav-item-hinge {
       transition: none;
@@ -318,11 +313,6 @@ h1, h2, h3, h4, h5, h6 {
 
   .nav-item-hinge:hover::before {
     transform: rotate(2deg);
-  }
-
-  .nav-item-hinge--active::before,
-  .nav-item-hinge--active:hover::before {
-    transform: none;
   }
 
   /* Eyelet punched near the tag's tip, centred on the rail so the thread runs
