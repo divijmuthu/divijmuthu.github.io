@@ -83,7 +83,7 @@ export const content: Content = {
   profile: {
     name: "Divij Muthu",
     tagline: "Studying EECS at UC Berkeley",
-    bio: "Hi! I'm currently studying Electrical Engineering and Computer Sciences at UC Berkeley. I'm working on 3D image reconstruction via PMUTs in the Liwei Lin Lab, and I've developed software for a startup and a career consulting firm. I'm interested in (digital) signal processing, machine learning, and software development for low-level systems and digital services.",
+    bio: "Hi! I'm currently a student completing my Bachelor's in EECS at UC Berkeley. My technical interests lie at the intersection of signal processing, machine learning, and efficient software engineering targeting constrained hardware -- building performant, intelligent systems. I've worked on Audio at Lucid Motors and Tesla Optimus, and contributed to research on 3D image reconstruction via PMUTs in the Liwei Lin Lab. I also enjoy all forms of media, especially technical reading, games of all genres, and of course music...whether contemplative or electrifying, produced by classical analog or modern digital instruments. (or Suno, hehe.) Historical trivia and new places to travelare appreciated as well.",
     image: "/images/profile.jpg",
     hobbies: ["Badminton", "Video Games", "Music"],
     social: {
