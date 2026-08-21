@@ -22,6 +22,29 @@ export default function Home() {
             <div className="relative z-[1] flex flex-col flex-1">
             <SkyBand />
             <div className="flex-1 -mt-2 px-6 pb-6 pt-0 lg:px-12 lg:pb-12">
+          {/* About Me Section */}
+          <section
+            id="about"
+            className="mb-12 section-gradient rounded-2xl p-8 shadow-lg backdrop-blur-sm"
+          >
+            <SectionHeading>About Me</SectionHeading>
+            <div className="item-card p-5">
+              <div className="text-base leading-relaxed text-foreground">
+                <p className="mb-4">{content.aboutMe.greeting}</p>
+                <ul className="space-y-3">
+                  {content.aboutMe.points.map((point) => (
+                    <li key={point} className="flex items-start">
+                      <span className="mr-2" aria-hidden>
+                        ➣
+                      </span>
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </section>
+
           {/* Highlights Section */}
           <section
             id="highlights"

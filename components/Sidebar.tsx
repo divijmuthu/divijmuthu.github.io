@@ -7,10 +7,11 @@ import { Github, Mail, Linkedin, GraduationCap, FileText } from "lucide-react";
 
 function getSidebarNavItems() {
   const items: { id: string; label: string }[] = [
+    { id: "about", label: "About Me" },
     { id: "highlights", label: "Highlights" },
+    { id: "experience", label: "Experience" },
     { id: "publications", label: "Publications" },
     { id: "projects", label: "Projects" },
-    { id: "experience", label: "Experience" },
   ];
   if (content.technicalBooks?.length) {
     items.push({ id: "notes", label: "Notes" });
@@ -23,7 +24,7 @@ function getSidebarNavItems() {
 
 export default function Sidebar() {
   const { profile } = content;
-  const [activeSection, setActiveSection] = useState<string>("highlights");
+  const [activeSection, setActiveSection] = useState<string>("about");
   const isScrollingRef = useRef<boolean>(false);
   const targetSectionRef = useRef<string | null>(null);
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -172,7 +173,7 @@ export default function Sidebar() {
           </div>
         </div>
 
-        {/* Bio */}
+        {/* Welcome message */}
         <p className="mt-5 text-base text-foreground leading-relaxed mb-6 text-center lg:text-left">
           {profile.bio}
         </p>

@@ -50,6 +50,11 @@ export interface Profile {
   };
 }
 
+export interface AboutMe {
+  greeting: string;
+  points: string[];
+}
+
 export interface Experience {
   title: string;
   company: string;
@@ -71,6 +76,7 @@ export interface Highlight {
 
 export interface Content {
   profile: Profile;
+  aboutMe: AboutMe;
   research: Project[];
   projects: Project[];
   experiences: Experience[];
@@ -83,7 +89,7 @@ export const content: Content = {
   profile: {
     name: "Divij Muthu",
     tagline: "Studying EECS at UC Berkeley",
-    bio: "Hi! I'm currently a student completing my Bachelor's in EECS at UC Berkeley. My technical interests lie at the intersection of signal processing, machine learning, and efficient software engineering targeting constrained hardware -- building performant, intelligent systems on the edge. I've worked on audio at Lucid Motors and Tesla Optimus, and contributed to research on 3D image reconstruction via PMUTs in the Liwei Lin Lab. I also enjoy all forms of media, especially technical reading, games of all genres, and of course music...whether contemplative or electrifying, produced by classical analog or modern digital instruments. (or Suno, hehe.) Historical trivia and new places to travel are appreciated as well.",
+    bio: "Welcome to my website!",
     image: "/images/profile.jpg",
     hobbies: ["Badminton", "Video Games", "Music"],
     social: {
@@ -92,6 +98,16 @@ export const content: Content = {
       scholar: "https://scholar.google.com/citations?user=8s-pOzoAAAAJ&hl=en",
       email: "divij_muthu@berkeley.edu",
     },
+  },
+  aboutMe: {
+    greeting: "Hi, I'm Divij! 👋",
+    points: [
+      "I'm currently a student completing my Bachelor's in Electrical Engineering and Computer Sciences at UC Berkeley.",
+      "My technical interests lie at the intersection of signal processing, machine learning, and efficient software engineering targeting constrained hardware -- building performant, intelligent systems running on the edge.",
+      "I've worked on audio at Lucid Motors and Tesla Optimus, and contributed to research on 3D image reconstruction via PMUTs in the Liwei Lin Lab.",
+      "I also enjoy all forms of media, especially technical reading, games of all genres, and of course music...whether contemplative or electrifying, produced by classical analog or modern digital instruments. (or Suno, hehe.)",
+      "Historical trivia and new places to travel are appreciated as well!",
+    ],
   },
   research: [
     {
@@ -153,7 +169,18 @@ export const content: Content = {
   ],
   experiences: [
     {
-      title: "Audio Algorithm & Signal Processing Software Engineering Intern",
+      title: "Optimus - Robotics Audio DSP Engineer Intern",
+      company: "Tesla",
+      location: "Palo Alto, CA",
+      date: "August 2026 - Present",
+      link: "https://www.tesla.com/en_eu/AI",
+      description: [
+        "Stay tuned!",
+      ],
+      tags: ["C", "MATLAB", "ONNX Runtime", "PyTorch", "QNX", "DSP", "Machine Learning", "CMake"],
+    },
+    {
+      title: "Audio Algo & DSP Software Engineering Intern",
       company: "Lucid Motors",
       location: "Newark, CA",
       date: "May 2026 - August 2026",

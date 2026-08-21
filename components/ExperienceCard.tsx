@@ -41,9 +41,12 @@ export default function ExperienceCard({ experience }: ExperienceCardProps) {
       <p className="text-base text-foreground mb-3 italic">{experience.date}</p>
 
       {/* Description Bullets */}
-      <ul className="list-disc list-inside space-y-2">
+      <ul className="space-y-2">
         {experience.description.map((bullet, idx) => (
-          <li key={idx} className="text-base text-foreground leading-relaxed">
+          <li key={idx} className="flex items-start text-base text-foreground leading-relaxed">
+            <span className="mr-2" aria-hidden>
+              ➣
+            </span>
             {bullet}
           </li>
         ))}

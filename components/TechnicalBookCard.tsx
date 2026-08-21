@@ -40,9 +40,12 @@ function InlineNotes({ text, className }: { text: string; className: string }) {
     <div className={className}>
       {blocks.map((block, i) =>
         block.type === "ul" ? (
-          <ul key={i} className="list-disc pl-5 space-y-0.5 my-1 first:mt-0">
+          <ul key={i} className="space-y-0.5 my-1 first:mt-0">
             {block.content.map((item, j) => (
-              <li key={j} className="pl-0.5">
+              <li key={j} className="flex items-start pl-0.5">
+                <span className="mr-2" aria-hidden>
+                  ➣
+                </span>
                 {item}
               </li>
             ))}
