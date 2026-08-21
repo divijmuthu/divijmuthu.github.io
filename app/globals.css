@@ -106,7 +106,7 @@ h1, h2, h3, h4, h5, h6 {
     background: var(--section-bg);
     backdrop-filter: blur(var(--section-blur));
     -webkit-backdrop-filter: blur(var(--section-blur));
-    border: 1px solid var(--border-color);
+    border: none;
     transition: background-color 0.5s ease, border-color 0.5s ease;
   }
 
@@ -235,34 +235,26 @@ h1, h2, h3, h4, h5, h6 {
     padding: 0;
   }
 
-  /* Hinge wrapper: pivots at the rail dot so the tag + its tied-off ring swing
-     together as one rigid body. Dormant tags hang drooped; the active tag
-     wakes and rises to nearly straight. */
+  /* Straight tag wrapper: each tag stays aligned with its circle on the rail. */
   .nav-item-hinge {
     position: relative;
-    transform-origin: -22px 50%;
-    transition: transform 0.68s cubic-bezier(0.34, 1.56, 0.64, 1);
-    will-change: transform;
-  }
-
-  .nav-item-hinge--inactive {
-    transform: rotate(9deg);
-  }
-
-  .nav-item-hinge--inactive:hover {
-    transform: rotate(4deg);
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .nav-item-hinge--active {
-    transform: rotate(2deg);
+    transition: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .nav-item-hinge {
       transition: none;
-      transform: none !important;
     }
+  }
+
+  .nav-item-hinge::before {
+    position: absolute;
+    left: -28px;
+    top: 50%;
+    width: 28px;
+    border-top: 1px solid var(--border-color);
+    content: "";
+    pointer-events: none;
   }
 
   /* Ring tying the tag's end to the rail's vertical hanger dots. Sits as a
@@ -271,7 +263,7 @@ h1, h2, h3, h4, h5, h6 {
     position: absolute;
     left: -28.5px;
     top: 50%;
-    z-index: 2;
+    z-index: 3;
     width: 9px;
     height: 9px;
     border-radius: 50%;
@@ -293,9 +285,19 @@ h1, h2, h3, h4, h5, h6 {
     transform: translateY(-50%) scale(1.1);
   }
 
-  /* Left menu bars: always fully readable; active/inactive is conveyed via
-     the hinge tilt, background wash and glow rather than fading out. */
+  /* Left menu tags: chevron-shaped labels attached to the rail circles. The
+     stroke is the element's own background showing through a 1px-inset copy of
+     the same polygon, so the outline traces the chevron instead of a box. */
   .nav-item {
+    --nav-stroke: var(--border-color);
+    --nav-fill: var(--sidebar-bg);
+    --nav-shape: polygon(
+      0 50%,
+      12px 0,
+      100% 0,
+      calc(100% - 14px) 100%,
+      12px 100%
+    );
     position: relative;
     width: 100%;
     min-height: var(--nav-row-height);
@@ -304,37 +306,39 @@ h1, h2, h3, h4, h5, h6 {
     text-align: left;
     padding: 0.62rem 1.35rem 0.62rem 1.15rem;
     color: var(--foreground);
-    background: transparent;
+    background: var(--nav-stroke);
     border: none;
     cursor: pointer;
-    clip-path: polygon(
-      0 50%,
-      12px 0,
-      100% 0,
-      calc(100% - 14px) 100%,
-      12px 100%
-    );
-    filter: drop-shadow(0 0 0 1px color-mix(in srgb, var(--item-border) 70%, transparent));
+    clip-path: var(--nav-shape);
     transition: background-color 0.35s ease, color 0.35s ease,
-      opacity 0.35s ease, filter 0.5s ease;
+      filter 0.5s ease;
+  }
+
+  .nav-item::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    background: var(--nav-fill);
+    clip-path: var(--nav-shape);
+    transition: background-color 0.35s ease;
   }
 
   .nav-item--inactive {
-    opacity: 0.88;
+    --nav-stroke: var(--border-color);
+    --nav-fill: var(--sidebar-bg);
   }
 
   .nav-item--inactive:hover {
-    opacity: 1;
-    background: color-mix(in srgb, var(--accent) 8%, transparent);
-    filter: drop-shadow(0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent));
+    --nav-stroke: color-mix(in srgb, var(--accent) 45%, var(--border-color));
+    --nav-fill: color-mix(in srgb, var(--accent) 10%, var(--sidebar-bg));
   }
 
   .nav-item--active {
-    opacity: 1;
+    --nav-stroke: color-mix(in srgb, var(--accent) 55%, var(--border-color));
+    --nav-fill: color-mix(in srgb, var(--accent) 18%, var(--item-bg));
     font-weight: 600;
-    background: color-mix(in srgb, var(--accent) 18%, var(--item-bg));
-    filter: drop-shadow(0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent))
-      drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 38%, transparent));
+    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 38%, transparent));
   }
 
   /* Classical section divider: full-width bar, center dot, sharp arrow terminals */

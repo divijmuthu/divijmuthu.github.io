@@ -17,7 +17,7 @@ function getSidebarNavItems() {
     items.push({ id: "notes", label: "Notes" });
   }
   if (content.mediaReviews?.length) {
-    items.push({ id: "extras", label: "Extras" });
+    items.push({ id: "extras", label: "Media Reviews" });
   }
   return items;
 }

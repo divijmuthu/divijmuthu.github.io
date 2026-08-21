@@ -218,6 +218,7 @@ export const content: Content = {
       ],
       tags: ["Python", "C++/Arduino","Embedded Systems", "Signal Processing", "MEMS", "Hardware and PCB Design", "KiCad"],
     },
+    /*
     {
       title: "Lab Tutor",
       company: "EECS16A: Intro to Signals & Systems",
@@ -242,6 +243,7 @@ export const content: Content = {
       ],
       tags: ["React Native", "TypeScript", "Firebase", "Google Cloud Platform", "Cloud Functions","XCode", "Android Emulator", "Jira"],
     },
+    */
   ],
   highlights: [
     {
