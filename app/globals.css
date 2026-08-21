@@ -235,15 +235,31 @@ h1, h2, h3, h4, h5, h6 {
     padding: 0;
   }
 
-  /* Straight tag wrapper: each tag stays aligned with its circle on the rail. */
+  /* Tag wrapper: subtle alternating rotations make the labels feel hand-hung
+     on the string while keeping the tags flat and readable. */
   .nav-item-hinge {
     position: relative;
-    transition: none;
+    transform-origin: -22px 50%;
+    transition: transform 0.45s ease;
+  }
+
+  .nav-item-hinge:nth-child(odd) {
+    transform: rotate(-1.2deg);
+  }
+
+  .nav-item-hinge:nth-child(even) {
+    transform: rotate(1deg);
+  }
+
+  .nav-item-hinge:hover,
+  .nav-item-hinge--active {
+    transform: rotate(0deg);
   }
 
   @media (prefers-reduced-motion: reduce) {
     .nav-item-hinge {
       transition: none;
+      transform: none !important;
     }
   }
 
