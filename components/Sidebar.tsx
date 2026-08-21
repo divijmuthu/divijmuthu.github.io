@@ -90,7 +90,7 @@ export default function Sidebar() {
 
   return (
     <aside className="lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto w-full lg:w-1/3 xl:w-1/4 sidebar-gradient p-6 lg:p-8 shadow-lg border-r border-[var(--border-color)]">
-      <div className="flex flex-col items-center lg:items-start">
+      <div className="flex flex-col items-center">
         {/* Profile Image */}
         <div className="mb-6 relative">
           <div
@@ -112,8 +112,8 @@ export default function Sidebar() {
         </div>
 
         {/* Name + social row (row width matches the name width) */}
-        <div className="w-fit mx-auto lg:mx-0">
-          <h1 className="text-3xl font-bold text-foreground text-center lg:text-left">
+        <div className="w-fit mx-auto">
+          <h1 className="text-3xl font-bold text-foreground text-center">
             {profile.name}
           </h1>
 
