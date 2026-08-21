@@ -198,6 +198,10 @@ h1, h2, h3, h4, h5, h6 {
   .nav-rail-nav {
     --nav-row-height: 2.75rem;
     --nav-row-gap: 1.1rem;
+    /* Distance from a tag's chevron tip to its eyelet, so the eyelet reads as a
+       hole punched through the tag rather than a bead sitting on the point. */
+    --nav-eyelet-inset: 17px;
+    --nav-eyelet-size: 12px;
     display: grid;
     grid-template-columns: 1.5rem 1fr;
     column-gap: 0.75rem;
@@ -212,18 +216,35 @@ h1, h2, h3, h4, h5, h6 {
   .nav-rail-nav__line {
     position: absolute;
     left: 50%;
-    top: calc(var(--nav-row-height) / 2);
-    bottom: calc(var(--nav-row-height) / 2);
+    top: 0;
+    bottom: 0;
     width: 2px;
     transform: translateX(-50%);
-    border-radius: 999px;
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--accent) 18%, transparent) 0%,
-      color-mix(in srgb, var(--accent) 55%, transparent) 50%,
-      color-mix(in srgb, var(--accent) 18%, transparent) 100%
-    );
+    background: color-mix(in srgb, var(--accent) 45%, var(--border-color));
+    z-index: 4;
     pointer-events: none;
+  }
+
+  .nav-rail-nav__line::before,
+  .nav-rail-nav__line::after {
+    position: absolute;
+    left: 50%;
+    width: 0;
+    height: 0;
+    content: "";
+    transform: translateX(-50%);
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+  }
+
+  .nav-rail-nav__line::before {
+    top: -18px;
+    border-bottom: 18px solid color-mix(in srgb, var(--accent) 45%, var(--border-color));
+  }
+
+  .nav-rail-nav__line::after {
+    bottom: -18px;
+    border-top: 18px solid color-mix(in srgb, var(--accent) 45%, var(--border-color));
   }
 
   .nav-rail-nav__items {
@@ -239,7 +260,9 @@ h1, h2, h3, h4, h5, h6 {
      on the string while keeping the tags flat and readable. */
   .nav-item-hinge {
     position: relative;
-    transform-origin: -22px 50%;
+    width: calc(100% + 1.5rem + var(--nav-eyelet-inset));
+    margin-left: calc(-1.5rem - var(--nav-eyelet-inset));
+    transform-origin: var(--nav-eyelet-inset) 50%;
     transition: transform 0.45s ease;
   }
 
@@ -263,40 +286,28 @@ h1, h2, h3, h4, h5, h6 {
     }
   }
 
-  .nav-item-hinge::before {
-    position: absolute;
-    left: -28px;
-    top: 50%;
-    width: 28px;
-    border-top: 1px solid var(--border-color);
-    content: "";
-    pointer-events: none;
-  }
-
-  /* Ring tying the tag's end to the rail's vertical hanger dots. Sits as a
-     sibling of the clipped tag so it isn't cut off by its polygon shape. */
+  /* Eyelet punched near the tag's tip, centred on the rail so the thread runs
+     straight through it. Sits as a sibling of the clipped tag so the polygon
+     doesn't cut it off. */
   .nav-item-ring {
     position: absolute;
-    left: -28.5px;
+    left: calc(var(--nav-eyelet-inset) - var(--nav-eyelet-size) / 2);
     top: 50%;
     z-index: 3;
-    width: 9px;
-    height: 9px;
+    width: var(--nav-eyelet-size);
+    height: var(--nav-eyelet-size);
     border-radius: 50%;
     transform: translateY(-50%);
-    background: radial-gradient(
-      circle at 35% 30%,
-      color-mix(in srgb, var(--accent) 60%, white) 0%,
-      color-mix(in srgb, var(--accent) 24%, transparent) 100%
-    );
-    border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
-    box-shadow: inset 0 1px 2px color-mix(in srgb, var(--accent) 35%, white);
+    background: var(--sidebar-bg);
+    border: 2px solid color-mix(in srgb, var(--accent) 55%, var(--border-color));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--sidebar-bg) 75%, transparent);
     transition: box-shadow 0.4s ease, transform 0.4s ease;
   }
 
   .nav-item-hinge--active .nav-item-ring {
-    box-shadow:
-      inset 0 1px 2px color-mix(in srgb, var(--accent) 45%, white),
+    background: var(--sidebar-bg);
+    border-color: color-mix(in srgb, var(--accent) 80%, white);
+    box-shadow: 0 0 0 1px var(--item-bg),
       0 0 6px color-mix(in srgb, var(--accent) 60%, transparent);
     transform: translateY(-50%) scale(1.1);
   }
@@ -320,7 +331,7 @@ h1, h2, h3, h4, h5, h6 {
     display: flex;
     align-items: center;
     text-align: left;
-    padding: 0.62rem 1.35rem 0.62rem 1.15rem;
+    padding: 0.62rem 1.35rem 0.62rem 2.35rem;
     color: var(--foreground);
     background: var(--nav-stroke);
     border: none;
