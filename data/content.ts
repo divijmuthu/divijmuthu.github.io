@@ -180,8 +180,8 @@ export const content: Content = {
   ],
   experiences: [
     {
-      title: "Optimus - Robotics Audio DSP Engineer Intern",
-      company: "Tesla",
+      title: "Robotics Audio DSP Engineer Intern",
+      company: "Tesla Optimus",
       location: "Palo Alto, CA",
       date: "August 2026 - Present",
       link: "https://www.tesla.com/en_eu/AI",
