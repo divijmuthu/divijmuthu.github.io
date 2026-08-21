@@ -125,7 +125,18 @@ export const content: Content = {
   ],
   projects: [
     {
-      title: "Real-Time Sensor Simulation and Activity Classification with C++ & PyTorch",
+      title: "Real-Time Audio Synthesizer with C++, Python, ZeroMQ",
+      thumbnail: "/images/audio-synthesizer.png",
+      authors: "",
+      venue: "Personal Project",
+      description: "Implemented core C++ DSP classes for oscillators to compute waveform samples (sine/saw/square/triangle via phase accumulation), an ADSR envelope to smooth hardware & tone transitions, & biquad IIR LP & state LP/HP/BP filters. Designed a 3-layer, 4-thread architecture: keyboard UI sends pitch, control messages to a C++ engine for parsing \& writes to a lock-free 256 sample SPSC queue for low latency audio playback/rendering to a miniaudio buffer at 48 kHz. Extended the engine with 8-voice polyphony, additional effects bus with delay, soft-clip, feedback/wet mix, and throughput measured ~200M samples/s; explored performance gains from ARM NEON SIMD \& native macOS Core Audio backend.",
+      links: [
+        { name: "Code", url: "https://github.com/divijmuthu/macSpeakerSynth" },
+      ],
+      tags: ["C++", "PyTorch", "PyBind", "PyGame", "Machine Learning", "Signal Processing"],
+    },
+    {
+      title: "Sensor Simulation and Activity Classification with C++ & PyTorch",
       thumbnail: "/images/sensor-project.png",
       authors: "",
       venue: "Personal Project",
