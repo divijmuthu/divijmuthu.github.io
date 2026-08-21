@@ -31,6 +31,19 @@ export default function Home() {
             <Highlights highlights={content.highlights} />
           </section>
 
+          {/* Experience Section (Internships) */}
+          <section
+            id="experience"
+            className="mb-12 section-gradient rounded-2xl p-8 shadow-lg backdrop-blur-sm"
+          >
+            <SectionHeading>Experience</SectionHeading>
+            <div>
+              {content.experiences.map((experience, idx) => (
+                <ExperienceCard key={idx} experience={experience} />
+              ))}
+            </div>
+          </section>
+
           {/* Publications Section */}
           <section
             id="publications"
@@ -53,19 +66,6 @@ export default function Home() {
             <div>
               {content.projects.map((project, idx) => (
                 <ProjectCard key={idx} project={project} />
-              ))}
-            </div>
-          </section>
-
-          {/* Experience Section (Internships) */}
-          <section
-            id="experience"
-            className="mb-12 section-gradient rounded-2xl p-8 shadow-lg backdrop-blur-sm"
-          >
-            <SectionHeading>Experience</SectionHeading>
-            <div>
-              {content.experiences.map((experience, idx) => (
-                <ExperienceCard key={idx} experience={experience} />
               ))}
             </div>
           </section>

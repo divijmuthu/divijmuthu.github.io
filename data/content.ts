@@ -83,7 +83,7 @@ export const content: Content = {
   profile: {
     name: "Divij Muthu",
     tagline: "Studying EECS at UC Berkeley",
-    bio: "Hi! I'm currently a student completing my Bachelor's in EECS at UC Berkeley. My technical interests lie at the intersection of signal processing, machine learning, and efficient software engineering targeting constrained hardware -- building performant, intelligent systems. I've worked on Audio at Lucid Motors and Tesla Optimus, and contributed to research on 3D image reconstruction via PMUTs in the Liwei Lin Lab. I also enjoy all forms of media, especially technical reading, games of all genres, and of course music...whether contemplative or electrifying, produced by classical analog or modern digital instruments. (or Suno, hehe.) Historical trivia and new places to travelare appreciated as well.",
+    bio: "Hi! I'm currently a student completing my Bachelor's in EECS at UC Berkeley. My technical interests lie at the intersection of signal processing, machine learning, and efficient software engineering targeting constrained hardware -- building performant, intelligent systems on the edge. I've worked on audio at Lucid Motors and Tesla Optimus, and contributed to research on 3D image reconstruction via PMUTs in the Liwei Lin Lab. I also enjoy all forms of media, especially technical reading, games of all genres, and of course music...whether contemplative or electrifying, produced by classical analog or modern digital instruments. (or Suno, hehe.) Historical trivia and new places to travel are appreciated as well.",
     image: "/images/profile.jpg",
     hobbies: ["Badminton", "Video Games", "Music"],
     social: {
@@ -153,15 +153,28 @@ export const content: Content = {
   ],
   experiences: [
     {
+      title: "Audio Algorithm & Signal Processing Software Engineering Intern",
+      company: "Lucid Motors",
+      location: "Newark, CA",
+      date: "May 2026 - August 2026",
+      link: "https://lucidmotors.com",
+      description: [
+        "Engineered a custom Audio Weaver module with C, MATLAB, and ONNX Runtime to provide real-time speaker and seat recognition for an onboard AI assistant, deployed to an automotive QNX target and demonstrated on a test vehicle.",
+        "Trained a PyTorch edge ML model to compute voice-identifying embeddings, maintaining 96% accuracy and achieving an 80% decrease in storage space and inference time vs. a leading architecture via channel reduction and partial quantization.",
+        "Developed an in-car augmented corpus to ensure model invariance to acoustic interference including environmental noise, HVAC, and internal impulse responses, and used cosine similarity scoring against a local vector DB to classify speakers.",
+        "Integrated a DSP spatial localization algorithm and the ML pipeline with the vehicle's wake-word workflow, moved inference to an async worker thread to unblock the main audio stream, and built the module with CMake.",
+      ],
+      tags: ["C", "MATLAB", "ONNX Runtime", "PyTorch", "QNX", "DSP", "Machine Learning", "CMake"],
+    },
+    {
       title: "Software Development Intern",
       company: "TopSeeds LLC",
       location: "Pleasant Hill, CA",
       date: "December 2025 - Present",
       link: "https://www.topseedscoach.com",
       description: [
-        "Architecting an efficient executive recruiting platform on Google Cloud (GCP), integrating the Gemini LLM API via Vertex AI to automate analysis for 1000s of resumes & LinkedIn profiles according to type-safe Pydantic schemas.",
-        "Engineering backend services to support the core pipeline from resume & connections to scored job openings on Firestore, such as a synonym database for key terms e.g. titles & employers, and a vector database for job queries to support RAG.",
-        "Implementing OAuth 2.0 authentication flows to ensure integrity and security for sensitive user information (PII).",
+        "Architected an efficient executive recruiting pipeline on Google Cloud (GCP): developed schemas for 10 Firebase collections e.g. job posts, user connections; integrated the Gemini LLM API via Vertex AI to automate analysis for 1000s of resumes & LinkedIn profiles with Pydantic validation; deployed to production via Docker & Google Cloud Run.",
+        "Engineered a FastAPI backend server, user feedback inputs, job fetch scripts for the Greenhouse and Adzuna APIs, and OAuth authentication flows to control access for testing users and secure sensitive user information (PII).",
       ],
       tags: ["React", "Node.js", "Gemini LLM API", "OAuth 2.0", "Full-Stack"],
     },
@@ -204,6 +217,14 @@ export const content: Content = {
     },
   ],
   highlights: [
+    {
+      date: "Aug. 2026",
+      description: "I'll be interning as a Robotics Audio DSP Engineer at ",
+      link: {
+        text: "Tesla Optimus",
+        url: "https://www.tesla.com/en_eu/AI",
+      },
+    },
     {
       date: "May 2026",
       description: "I'll be interning as an Audio Algorithm & DSP SWE at ",
