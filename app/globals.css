@@ -202,7 +202,8 @@ h1, h2, h3, h4, h5, h6 {
        hole punched through the tag rather than a bead sitting on the point. */
     --nav-eyelet-inset: 17px;
     --nav-eyelet-size: 12px;
-    margin-top: 1.5rem;
+    --nav-thread-color: color-mix(in srgb, var(--accent) 45%, var(--border-color));
+    margin-top: 0.3rem;
     display: grid;
     grid-template-columns: 1.5rem 1fr;
     column-gap: 0.75rem;
@@ -218,36 +219,44 @@ h1, h2, h3, h4, h5, h6 {
     position: absolute;
     left: 50%;
     /* Overruns the rail so the barbed tips clear the first and last tags. */
-    top: -6px;
-    bottom: -6px;
+    top: -8px;
+    bottom: -8px;
     width: 2px;
     transform: translateX(-50%);
-    background: color-mix(in srgb, var(--accent) 45%, var(--border-color));
-    z-index: 4;
+    background: var(--nav-thread-color);
     pointer-events: none;
   }
 
   /* Barbed cartographic terminals: a sharp point with a swallowtail notch cut
-     out of the trailing edge, so each end reads like a map direction marker. */
+     out of the trailing edge, so each end reads like a map direction marker.
+     The offsets place the notch vertex exactly on the thread's end so the barbs
+     straddle it instead of leaving a gap. */
   .nav-rail-nav__line::before,
   .nav-rail-nav__line::after {
+    --nav-barb-height: 20px;
+    --nav-barb-notch: 70%;
     position: absolute;
     left: 50%;
     width: 13px;
-    height: 20px;
+    height: var(--nav-barb-height);
     content: "";
     transform: translateX(-50%);
-    background: color-mix(in srgb, var(--accent) 45%, var(--border-color));
+    background: var(--nav-thread-color);
   }
 
   .nav-rail-nav__line::before {
-    top: -20px;
-    clip-path: polygon(50% 0%, 100% 100%, 50% 68%, 0% 100%);
+    top: calc(var(--nav-barb-height) * -0.7);
+    clip-path: polygon(50% 0%, 100% 100%, 50% var(--nav-barb-notch), 0% 100%);
   }
 
   .nav-rail-nav__line::after {
-    bottom: -20px;
-    clip-path: polygon(50% 100%, 100% 0%, 50% 32%, 0% 0%);
+    bottom: calc(var(--nav-barb-height) * -0.7);
+    clip-path: polygon(
+      50% 100%,
+      100% 0%,
+      50% calc(100% - var(--nav-barb-notch)),
+      0% 0%
+    );
   }
 
   .nav-rail-nav__items {
@@ -259,26 +268,23 @@ h1, h2, h3, h4, h5, h6 {
     padding: 0;
   }
 
-  /* Tag wrapper: subtle alternating rotations make the labels feel hand-hung
-     on the string while keeping the tags flat and readable. */
+  /* Tags hang level on the rail. A slight tilt on hover makes them feel
+     hand-hung without leaving the row permanently crooked. */
   .nav-item-hinge {
     position: relative;
     width: calc(100% + 1.5rem + var(--nav-eyelet-inset));
     margin-left: calc(-1.5rem - var(--nav-eyelet-inset));
     transform-origin: var(--nav-eyelet-inset) 50%;
+    transform: rotate(0deg);
     transition: transform 0.45s ease;
   }
 
-  .nav-item-hinge:nth-child(odd) {
-    transform: rotate(-1.2deg);
+  .nav-item-hinge:hover {
+    transform: rotate(-2deg);
   }
 
-  .nav-item-hinge:nth-child(even) {
-    transform: rotate(1deg);
-  }
-
-  .nav-item-hinge:hover,
-  .nav-item-hinge--active {
+  .nav-item-hinge--active,
+  .nav-item-hinge--active:hover {
     transform: rotate(0deg);
   }
 
@@ -287,6 +293,36 @@ h1, h2, h3, h4, h5, h6 {
       transition: none;
       transform: none !important;
     }
+
+    .nav-item-hinge::before {
+      transform: none !important;
+    }
+  }
+
+  /* Front-side thread: from the top of the tag down into the eyelet, then
+     hidden below so the string reads as going through the hole. Counter-rotated
+     on hover so the rail stays a single straight vertical line. */
+  .nav-item-hinge::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--nav-eyelet-inset) - 1px);
+    top: -2px;
+    height: calc(50% + 2px);
+    z-index: 2;
+    width: 2px;
+    background: var(--nav-thread-color);
+    pointer-events: none;
+    transform-origin: 1px 100%;
+    transition: transform 0.45s ease;
+  }
+
+  .nav-item-hinge:hover::before {
+    transform: rotate(2deg);
+  }
+
+  .nav-item-hinge--active::before,
+  .nav-item-hinge--active:hover::before {
+    transform: none;
   }
 
   /* Eyelet punched near the tag's tip, centred on the rail so the thread runs
@@ -301,26 +337,26 @@ h1, h2, h3, h4, h5, h6 {
     height: var(--nav-eyelet-size);
     border-radius: 50%;
     transform: translateY(-50%);
-    background: var(--sidebar-bg);
+    background: transparent;
     border: 2px solid color-mix(in srgb, var(--accent) 55%, var(--border-color));
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--sidebar-bg) 75%, transparent);
-    transition: box-shadow 0.4s ease, transform 0.4s ease;
+    transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.4s ease;
   }
 
   .nav-item-hinge--active .nav-item-ring {
-    background: var(--sidebar-bg);
     border-color: color-mix(in srgb, var(--accent) 80%, white);
-    box-shadow: 0 0 0 1px var(--item-bg),
-      0 0 6px color-mix(in srgb, var(--accent) 60%, transparent);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 60%, transparent);
     transform: translateY(-50%) scale(1.1);
   }
 
-  /* Left menu tags: chevron-shaped labels attached to the rail circles. The
-     stroke is the element's own background showing through a 1px-inset copy of
-     the same polygon, so the outline traces the chevron instead of a box. */
+  /* Left menu tags: chevron-shaped labels hung on the rail circles. The stroke
+     is the element's own background showing through a 1px-inset copy of the
+     same polygon, so the outline traces the chevron instead of a box. The mask
+     punches out the eyelet so the thread — which paints beneath the tags — is
+     only visible through the hole and in the gaps between tags. */
   .nav-item {
     --nav-stroke: var(--border-color);
     --nav-fill: var(--sidebar-bg);
+    --nav-hole-radius: calc(var(--nav-eyelet-size) / 2 - 2px);
     --nav-shape: polygon(
       0 50%,
       12px 0,
@@ -340,6 +376,16 @@ h1, h2, h3, h4, h5, h6 {
     border: none;
     cursor: pointer;
     clip-path: var(--nav-shape);
+    -webkit-mask-image: radial-gradient(
+      circle at var(--nav-eyelet-inset) 50%,
+      transparent 0 var(--nav-hole-radius),
+      #000 var(--nav-hole-radius)
+    );
+    mask-image: radial-gradient(
+      circle at var(--nav-eyelet-inset) 50%,
+      transparent 0 var(--nav-hole-radius),
+      #000 var(--nav-hole-radius)
+    );
     transition: background-color 0.35s ease, color 0.35s ease,
       filter 0.5s ease;
   }

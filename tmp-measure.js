@@ -8,7 +8,7 @@ const puppeteer = require("puppeteer-core");
   });
   const page = await browser.newPage();
   await page.setCacheEnabled(false);
-  await page.setViewport({ width: 1600, height: 1000 });
+  await page.setViewport({ width: 1600, height: 1000, deviceScaleFactor: 2 });
   await page.goto("http://localhost:3000", { waitUntil: "networkidle0", timeout: 30000 });
   await new Promise((r) => setTimeout(r, 1500));
 
