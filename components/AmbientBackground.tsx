@@ -259,214 +259,123 @@ function phaseFor(t: number): "light" | "evening" | "dark" {
 /* Component                                                           */
 /* ------------------------------------------------------------------ */
 
-interface ShimmerStreak {
-  x: number;
+interface HorizonWave {
   y: number;
-  length: number;
   speed: number;
-  opacity: number;
-  wave: number;
-}
-
-interface FlowRibbon {
-  baseXFrac: number;
   amplitude: number;
   wavelength: number;
-  speed: number;
-  width: number;
-  baseAlpha: number;
-  driftSeed: number;
-  tone: "light" | "deep";
+  phase: number;
+  intensity: number;
+  thickness: number;
+  drift: number;
 }
 
-interface FlowGlint {
-  ribbon: number;
-  y: number;
-  speed: number;
-  size: number;
-  twinkle: number;
-  lateral: number;
-}
+const WAVE_STEP = 10;
+const WAKE_COUNT = 3;
 
-const FLOW_RIBBON_DEFS: Omit<FlowRibbon, "amplitude" | "width">[] = [
-  { baseXFrac: 0.14, wavelength: 380, speed: 0.048, baseAlpha: 0.14, driftSeed: 0.4, tone: "light" },
-  { baseXFrac: 0.36, wavelength: 300, speed: 0.065, baseAlpha: 0.17, driftSeed: 2.1, tone: "deep" },
-  { baseXFrac: 0.6, wavelength: 340, speed: 0.052, baseAlpha: 0.14, driftSeed: 3.3, tone: "light" },
-  { baseXFrac: 0.82, wavelength: 270, speed: 0.07, baseAlpha: 0.18, driftSeed: 4.6, tone: "deep" },
-];
-
-// Bioluminescent plankton tint: cool cyan-green that reads as a glow rather
-// than a pigment, blended in more strongly once the scene turns dark.
-const BIO_GLOW: RGB = [120, 255, 205];
-
-function drawShimmerStreak(
-  ctx: CanvasRenderingContext2D,
-  streak: ShimmerStreak,
-  stroke: string,
-  time: number
-) {
-  const wobble = Math.sin(time * 1.4 + streak.wave) * 3;
-  ctx.save();
-  ctx.globalAlpha = streak.opacity;
-  ctx.strokeStyle = stroke;
-  ctx.lineWidth = 1;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(streak.x, streak.y + wobble);
-  ctx.bezierCurveTo(
-    streak.x + streak.length * 0.35,
-    streak.y - 2 + wobble,
-    streak.x + streak.length * 0.65,
-    streak.y + 2 + wobble,
-    streak.x + streak.length,
-    streak.y + wobble * 0.5
+function waveSample(wave: HorizonWave, x: number, y: number, time: number, ampScale: number) {
+  return (
+    y +
+    Math.sin(x / wave.wavelength + wave.phase + time * wave.drift) * wave.amplitude * ampScale
   );
-  ctx.stroke();
-  ctx.restore();
 }
 
-function flowRibbonX(
-  def: FlowRibbon,
+function wavePoints(
+  wave: HorizonWave,
   y: number,
   width: number,
-  time: number
-): number {
-  const phase = y / def.wavelength - time * def.speed * 10;
-  const sway =
-    Math.sin(phase) * def.amplitude +
-    Math.sin(phase * 0.47 + def.driftSeed) * def.amplitude * 0.32;
-  return width * def.baseXFrac + sway;
+  time: number,
+  ampScale: number
+) {
+  const pts: { x: number; y: number }[] = [];
+  for (let x = 0; x <= width; x += WAVE_STEP) {
+    pts.push({ x, y: waveSample(wave, x, y, time, ampScale) });
+  }
+  if (pts[pts.length - 1].x !== width) {
+    pts.push({ x: width, y: waveSample(wave, width, y, time, ampScale) });
+  }
+  return pts;
 }
 
-// Currents fade in as they arrive from offscreen top and dissolve before the
-// bottom edge, so they read as continuously travelling through the frame.
-function flowFadeFactor(y: number, height: number): number {
-  const topFade = smoothstep(-40, height * 0.16, y);
-  const bottomFade = 1 - smoothstep(height * 0.76, height * 1.05, y);
-  return topFade * bottomFade;
+function strokePoints(ctx: CanvasRenderingContext2D, pts: { x: number; y: number }[]) {
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.stroke();
 }
 
-function drawFlowRibbons(
+function waveEdgeFade(y: number, height: number) {
+  return smoothstep(-28, 22, y) * (1 - smoothstep(height - 22, height + 36, y));
+}
+
+function drawHorizonWaves(
   ctx: CanvasRenderingContext2D,
-  ribbons: FlowRibbon[],
+  waves: HorizonWave[],
   width: number,
   height: number,
   time: number,
   palette: WaterPalette
 ) {
-  const step = 7;
-  const lightTone: RGB = [
-    Math.round(palette.stroke[0] * 0.75 + 255 * 0.25),
-    Math.round(palette.stroke[1] * 0.75 + 255 * 0.25),
-    Math.round(palette.stroke[2] * 0.75 + 255 * 0.25),
+  const foam: RGB = [
+    palette.stroke[0] * 0.55 + 255 * 0.45,
+    palette.stroke[1] * 0.55 + 255 * 0.45,
+    palette.stroke[2] * 0.55 + 255 * 0.45,
   ];
-  const deepTone: RGB = [
-    Math.round(palette.waterTop[0] * 0.4 + palette.stroke[0] * 0.6),
-    Math.round(palette.waterTop[1] * 0.4 + palette.stroke[1] * 0.6),
-    Math.round(palette.waterTop[2] * 0.4 + palette.stroke[2] * 0.6),
+  const body: RGB = [
+    palette.waterBot[0] * 0.18 + palette.stroke[0] * 0.82,
+    palette.waterBot[1] * 0.18 + palette.stroke[1] * 0.82,
+    palette.waterBot[2] * 0.18 + palette.stroke[2] * 0.82,
   ];
 
   ctx.save();
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
-  for (const ribbon of ribbons) {
-    const tone = ribbon.tone === "light" ? lightTone : deepTone;
-    const glowColor = rgba(tone, 1);
-    let prevX: number | null = null;
-    let prevY = 0;
+  for (const wave of waves) {
+    const fade = waveEdgeFade(wave.y, height);
+    if (fade < 0.012) continue;
 
-    for (let y = -60; y <= height + 60; y += step) {
-      const x = flowRibbonX(ribbon, y, width, time);
-      const fade = flowFadeFactor(y, height);
-      if (prevX !== null && fade > 0.008) {
-        const wobble = Math.sin(y * 0.015 + time * 1.2 + ribbon.driftSeed) * 0.5 + 0.5;
-        ctx.globalAlpha = ribbon.baseAlpha * fade;
-        ctx.lineWidth = ribbon.width * (0.7 + wobble * 0.4);
-        ctx.strokeStyle = glowColor;
-        ctx.beginPath();
-        ctx.moveTo(prevX, prevY);
-        ctx.lineTo(x, y);
-        ctx.stroke();
-      }
-      prevX = x;
-      prevY = y;
-    }
-  }
+    const wakeGap = 6 + wave.speed * 10;
+    const crest = wavePoints(wave, wave.y, width, time, 1);
+    const strength = wave.intensity * fade * 0.7;
 
-  ctx.restore();
-}
-
-// A short fading wake trailing behind each spark, like plankton stirred by
-// a current still glowing a beat after the water has moved past them.
-const GLINT_TRAIL_STEPS = 4;
-const GLINT_TRAIL_SPACING = 6;
-
-function drawFlowGlints(
-  ctx: CanvasRenderingContext2D,
-  glints: FlowGlint[],
-  ribbons: FlowRibbon[],
-  width: number,
-  height: number,
-  time: number,
-  palette: WaterPalette,
-  bioIntensity: number
-) {
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
-
-  for (const glint of glints) {
-    const ribbon = ribbons[glint.ribbon];
-    if (!ribbon) continue;
-    const fade = flowFadeFactor(glint.y, height);
-    if (fade <= 0.008) continue;
-
-    const twinkle = 0.45 + 0.55 * Math.sin(time * (2.1 + glint.twinkle * 0.15) + glint.twinkle);
-    const alpha = fade * (0.3 + twinkle * 0.7);
-
-    const glowTone: RGB = [
-      lerp(palette.body[0], BIO_GLOW[0], bioIntensity),
-      lerp(palette.body[1], BIO_GLOW[1], bioIntensity),
-      lerp(palette.body[2], BIO_GLOW[2], bioIntensity),
-    ];
-
-    for (let trail = GLINT_TRAIL_STEPS; trail >= 1; trail--) {
-      const ty = glint.y - trail * GLINT_TRAIL_SPACING;
-      const tx = flowRibbonX(ribbon, ty, width, time) + glint.lateral;
-      const tFade = flowFadeFactor(ty, height) * (1 - trail / (GLINT_TRAIL_STEPS + 1));
-      const tAlpha = alpha * tFade * 0.4;
-      if (tAlpha <= 0.006) continue;
-      const trailR = glint.size * 1.6;
-      const wake = ctx.createRadialGradient(tx, ty, 0, tx, ty, trailR);
-      wake.addColorStop(0, rgba(glowTone, tAlpha));
-      wake.addColorStop(1, rgba(glowTone, 0));
-      ctx.fillStyle = wake;
-      ctx.beginPath();
-      ctx.arc(tx, ty, trailR, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    const x = flowRibbonX(ribbon, glint.y, width, time) + glint.lateral;
-    const coreR = glint.size * 2.8;
-    const glow = ctx.createRadialGradient(x, glint.y, 0, x, glint.y, coreR);
-    glow.addColorStop(0, rgba([255, 255, 255], alpha * 0.95));
-    glow.addColorStop(0.32, rgba(glowTone, alpha));
-    glow.addColorStop(1, rgba(glowTone, 0));
-    ctx.fillStyle = glow;
+    ctx.fillStyle = rgba(body, 1);
+    ctx.globalAlpha = strength * 0.2;
     ctx.beginPath();
-    ctx.arc(x, glint.y, coreR, 0, Math.PI * 2);
+    ctx.moveTo(crest[0].x, crest[0].y);
+    for (let i = 1; i < crest.length; i++) ctx.lineTo(crest[i].x, crest[i].y);
+    const back = wavePoints(wave, wave.y - wakeGap, width, time, 0.88);
+    for (let i = back.length - 1; i >= 0; i--) ctx.lineTo(back[i].x, back[i].y);
+    ctx.closePath();
     ctx.fill();
-  }
-  ctx.restore();
-}
 
-function waveStrokeColor(palette: WaterPalette, alpha: number) {
-  const tone: RGB = [
-    Math.round(palette.waterBot[0] * 0.55 + palette.stroke[0] * 0.45),
-    Math.round(palette.waterBot[1] * 0.55 + palette.stroke[1] * 0.45),
-    Math.round(palette.waterBot[2] * 0.55 + palette.stroke[2] * 0.45),
-  ];
-  return rgba(tone, alpha);
+    ctx.strokeStyle = rgba(body, 1);
+    for (let i = WAKE_COUNT; i >= 1; i--) {
+      const t = i / (WAKE_COUNT + 1);
+      const alpha = strength * 0.62 * (1 - t);
+      if (alpha < 0.015) continue;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = wave.thickness * (0.5 + 0.35 * (1 - t));
+      strokePoints(
+        ctx,
+        wavePoints(wave, wave.y - wakeGap * i, width, time, 1 - t * 0.2)
+      );
+    }
+
+    ctx.globalAlpha = Math.min(1, strength * 1.15);
+    ctx.lineWidth = wave.thickness;
+    ctx.strokeStyle = rgba(body, 1);
+    strokePoints(ctx, crest);
+
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = strength * 0.55;
+    ctx.lineWidth = Math.max(0.7, wave.thickness * 0.45);
+    ctx.strokeStyle = rgba(foam, 1);
+    strokePoints(ctx, crest);
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  ctx.restore();
 }
 
 function readInitialT(): number {
@@ -558,27 +467,18 @@ export function WaterCanvas() {
     let width = 0;
     let height = 0;
     let dpr = 1;
-    let shimmers: ShimmerStreak[] = [];
-    let ribbons: FlowRibbon[] = [];
-    let glints: FlowGlint[] = [];
+    let waves: HorizonWave[] = [];
     const shown = { ...waterPaletteAt(tRef.current) };
 
-    const spawnShimmer = (spreadInView = false): ShimmerStreak => ({
-      x: spreadInView ? Math.random() * width : -80 - Math.random() * 160,
-      y: Math.random() * height,
-      length: 48 + Math.random() * 80,
-      speed: 0.55 + Math.random() * 0.75,
-      opacity: 0.14 + Math.random() * 0.18,
-      wave: Math.random() * Math.PI * 2,
-    });
-
-    const spawnGlint = (ribbonIndex: number, spreadInView = false): FlowGlint => ({
-      ribbon: ribbonIndex,
-      y: spreadInView ? Math.random() * height : -40 - Math.random() * 320,
-      speed: 0.3 + Math.random() * 0.55,
-      size: 0.9 + Math.random() * 1.9,
-      twinkle: Math.random() * Math.PI * 2,
-      lateral: (Math.random() - 0.5) * 34,
+    const spawnWave = (spreadInView = false): HorizonWave => ({
+      y: spreadInView ? Math.random() * (height + 40) - 20 : -30 - Math.random() * 80,
+      speed: 0.22 + Math.random() * 0.58,
+      amplitude: 4 + Math.random() * 11,
+      wavelength: 80 + Math.random() * 240,
+      phase: Math.random() * Math.PI * 2,
+      intensity: 0.42 + Math.random() * 0.55,
+      thickness: 1.45 + Math.random() * 1.85,
+      drift: 0.3 + Math.random() * 0.95,
     });
 
     const paintBase = () => {
@@ -598,20 +498,8 @@ export function WaterCanvas() {
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      shimmers = Array.from({ length: 18 }, (_, i) => spawnShimmer(i < 12));
-
-      ribbons = FLOW_RIBBON_DEFS.map((def) => ({
-        ...def,
-        amplitude: width * (0.05 + Math.random() * 0.025),
-        width: Math.max(2.6, width * 0.0055),
-      }));
-      const glintsPerRibbon = 16;
-      glints = ribbons.flatMap((_, ribbonIndex) =>
-        Array.from({ length: glintsPerRibbon }, (_, i) =>
-          spawnGlint(ribbonIndex, i < glintsPerRibbon * 0.7)
-        )
-      );
-
+      const count = Math.max(14, Math.round(height / 52));
+      waves = Array.from({ length: count }, (_, i) => spawnWave(i < count));
       paintBase();
     };
 
@@ -620,33 +508,17 @@ export function WaterCanvas() {
 
     const advance = () => {
       paintBase();
+      drawHorizonWaves(ctx, waves, width, height, time, shown);
 
-      drawFlowRibbons(ctx, ribbons, width, height, time, shown);
-
-      for (const glint of glints) {
-        glint.y += glint.speed;
-        if (glint.y > height + 60) {
-          Object.assign(glint, spawnGlint(glint.ribbon));
+      if (!reduceMotion) {
+        for (const wave of waves) {
+          wave.y += wave.speed;
+          if (wave.y > height + 40) {
+            Object.assign(wave, spawnWave());
+          }
         }
+        time += 0.012;
       }
-      const bioIntensity = smoothstep(0.34, 0.86, tRef.current);
-      drawFlowGlints(ctx, glints, ribbons, width, height, time, shown, bioIntensity);
-
-      for (const streak of shimmers) {
-        streak.x += streak.speed;
-        streak.y += Math.sin(time * 0.8 + streak.wave) * 0.08;
-        drawShimmerStreak(
-          ctx,
-          streak,
-          waveStrokeColor(shown, 0.55),
-          time
-        );
-        if (streak.x > width + 80) {
-          Object.assign(streak, spawnShimmer());
-        }
-      }
-
-      time += 0.012;
     };
 
     const step = () => {
