@@ -259,119 +259,218 @@ function phaseFor(t: number): "light" | "evening" | "dark" {
 /* Component                                                           */
 /* ------------------------------------------------------------------ */
 
-interface HorizonWave {
-  y: number;
+interface OceanWave {
+  t: number;
   speed: number;
-  amplitude: number;
-  wavelength: number;
-  phase: number;
+  amp: number;
+  len1: number;
+  len2: number;
+  len3: number;
+  ph1: number;
+  ph2: number;
+  ph3: number;
   intensity: number;
-  thickness: number;
+  foamPhase: number;
+  foamFreq: number;
+  heading: number;
   drift: number;
+  x0: number;
+  span: number;
+  chop: boolean;
 }
 
-const WAVE_STEP = 10;
-const WAKE_COUNT = 3;
+interface CrestPt {
+  x: number;
+  y: number;
+  env: number;
+  foam: number;
+}
 
-function waveSample(wave: HorizonWave, x: number, y: number, time: number, ampScale: number) {
+const WAVE_STEP = 8;
+
+function horizonY(height: number) {
+  return Math.min(86, height * 0.11);
+}
+
+function projectWaveY(t: number, horizon: number, height: number) {
+  return horizon + Math.pow(Math.max(t, 0), 1.42) * (height + 36 - horizon);
+}
+
+function depthScale(t: number) {
+  return 0.14 + 0.86 * Math.pow(Math.min(Math.max(t, 0), 1.08), 0.9);
+}
+
+function waveTravelFade(t: number, chop: boolean) {
+  const enter = smoothstep(-0.05, 0.07, t);
+  const leave = 1 - smoothstep(1.02, 1.2, t);
+  const near = chop ? smoothstep(0.2, 0.46, t) : 1;
+  return enter * leave * near;
+}
+
+function crestOffset(wave: OceanWave, x: number, time: number, scale: number) {
+  const th = x / wave.len1 + wave.ph1 + time * wave.drift;
+  const primary = Math.sin(th) + 0.28 * Math.sin(2 * th + 0.35);
   return (
-    y +
-    Math.sin(x / wave.wavelength + wave.phase + time * wave.drift) * wave.amplitude * ampScale
+    primary * wave.amp * 0.5 * scale +
+    Math.sin(x / wave.len2 + wave.ph2 + time * wave.drift * 1.32) * wave.amp * 0.28 * scale +
+    Math.sin(x / wave.len3 + wave.ph3 - time * wave.drift * 0.5) * wave.amp * 0.16 * scale +
+    wave.heading * (x - wave.x0 - wave.span * 0.5)
   );
 }
 
-function wavePoints(
-  wave: HorizonWave,
+function foamAlong(wave: OceanWave, x: number, env: number, time: number) {
+  const a = 0.5 + 0.5 * Math.sin(x * wave.foamFreq + wave.foamPhase + time * 0.32);
+  const b = 0.5 + 0.5 * Math.sin(x * wave.foamFreq * 0.47 + wave.foamPhase * 1.8);
+  const patch = Math.pow(a, 1.55) * (0.45 + 0.55 * Math.pow(b, 1.25));
+  return env * wave.intensity * (0.08 + 0.92 * patch);
+}
+
+function buildCrest(
+  wave: OceanWave,
   y: number,
-  width: number,
-  time: number,
-  ampScale: number
-) {
-  const pts: { x: number; y: number }[] = [];
-  for (let x = 0; x <= width; x += WAVE_STEP) {
-    pts.push({ x, y: waveSample(wave, x, y, time, ampScale) });
-  }
-  if (pts[pts.length - 1].x !== width) {
-    pts.push({ x: width, y: waveSample(wave, width, y, time, ampScale) });
+  scale: number,
+  time: number
+): CrestPt[] {
+  const pts: CrestPt[] = [];
+  const xEnd = wave.x0 + wave.span;
+  for (let x = wave.x0; x <= xEnd; x += WAVE_STEP) {
+    const u = (x - wave.x0) / Math.max(wave.span, 1);
+    const env = smoothstep(0, 0.14, u) * (1 - smoothstep(0.86, 1, u));
+    if (env < 0.02) continue;
+    pts.push({
+      x,
+      y: y + crestOffset(wave, x, time, scale * env),
+      env,
+      foam: foamAlong(wave, x, env, time),
+    });
   }
   return pts;
 }
 
-function strokePoints(ctx: CanvasRenderingContext2D, pts: { x: number; y: number }[]) {
-  ctx.beginPath();
-  ctx.moveTo(pts[0].x, pts[0].y);
-  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-  ctx.stroke();
-}
-
-function waveEdgeFade(y: number, height: number) {
-  return smoothstep(-28, 22, y) * (1 - smoothstep(height - 22, height + 36, y));
+function strokeCrestRun(
+  ctx: CanvasRenderingContext2D,
+  pts: CrestPt[],
+  pred: (p: CrestPt) => boolean,
+  alphaFor: (p: CrestPt) => number,
+  widthFor: (p: CrestPt) => number
+) {
+  let i = 0;
+  while (i < pts.length) {
+    while (i < pts.length && !pred(pts[i])) i++;
+    const start = i;
+    while (i < pts.length && pred(pts[i])) i++;
+    if (i - start < 2) continue;
+    let alphaSum = 0;
+    let widthSum = 0;
+    ctx.beginPath();
+    ctx.moveTo(pts[start].x, pts[start].y);
+    for (let k = start; k < i; k++) {
+      if (k > start) ctx.lineTo(pts[k].x, pts[k].y);
+      alphaSum += alphaFor(pts[k]);
+      widthSum += widthFor(pts[k]);
+    }
+    const n = i - start;
+    ctx.globalAlpha = alphaSum / n;
+    ctx.lineWidth = widthSum / n;
+    ctx.stroke();
+  }
 }
 
 function drawHorizonWaves(
   ctx: CanvasRenderingContext2D,
-  waves: HorizonWave[],
+  waves: OceanWave[],
   width: number,
   height: number,
   time: number,
   palette: WaterPalette
 ) {
+  const horizon = horizonY(height);
+  const trough: RGB = [
+    palette.waterBot[0] * 0.88 + palette.waterTop[0] * 0.12,
+    palette.waterBot[1] * 0.88 + palette.waterTop[1] * 0.12,
+    palette.waterBot[2] * 0.88 + palette.waterTop[2] * 0.12,
+  ];
+  const ridge: RGB = [
+    palette.waterTop[0] * 0.35 + palette.stroke[0] * 0.65,
+    palette.waterTop[1] * 0.35 + palette.stroke[1] * 0.65,
+    palette.waterTop[2] * 0.35 + palette.stroke[2] * 0.65,
+  ];
   const foam: RGB = [
-    palette.stroke[0] * 0.55 + 255 * 0.45,
-    palette.stroke[1] * 0.55 + 255 * 0.45,
-    palette.stroke[2] * 0.55 + 255 * 0.45,
+    palette.stroke[0] * 0.4 + 255 * 0.6,
+    palette.stroke[1] * 0.4 + 255 * 0.6,
+    palette.stroke[2] * 0.4 + 255 * 0.6,
   ];
-  const body: RGB = [
-    palette.waterBot[0] * 0.18 + palette.stroke[0] * 0.82,
-    palette.waterBot[1] * 0.18 + palette.stroke[1] * 0.82,
-    palette.waterBot[2] * 0.18 + palette.stroke[2] * 0.82,
-  ];
+
+  const ordered = waves.slice().sort((a, b) => a.t - b.t);
 
   ctx.save();
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
-  for (const wave of waves) {
-    const fade = waveEdgeFade(wave.y, height);
-    if (fade < 0.012) continue;
+  for (const wave of ordered) {
+    const fade = waveTravelFade(wave.t, wave.chop);
+    if (fade < 0.02) continue;
 
-    const wakeGap = 6 + wave.speed * 10;
-    const crest = wavePoints(wave, wave.y, width, time, 1);
+    const scale = depthScale(wave.t);
+    const y = projectWaveY(wave.t, horizon, height);
+    const pts = buildCrest(wave, y, scale, time);
+    if (pts.length < 3) continue;
+
     const strength = wave.intensity * fade * 0.7;
+    const face = (18 + 48 * scale) * (wave.chop ? 0.6 : 1);
 
-    ctx.fillStyle = rgba(body, 1);
-    ctx.globalAlpha = strength * 0.2;
+    ctx.fillStyle = rgba(trough, 1);
+    ctx.globalAlpha = strength * (wave.chop ? 0.16 : 0.3);
     ctx.beginPath();
-    ctx.moveTo(crest[0].x, crest[0].y);
-    for (let i = 1; i < crest.length; i++) ctx.lineTo(crest[i].x, crest[i].y);
-    const back = wavePoints(wave, wave.y - wakeGap, width, time, 0.88);
-    for (let i = back.length - 1; i >= 0; i--) ctx.lineTo(back[i].x, back[i].y);
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    for (let i = pts.length - 1; i >= 0; i--) {
+      ctx.lineTo(pts[i].x, pts[i].y - face * (0.55 + 0.45 * pts[i].env));
+    }
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = rgba(body, 1);
-    for (let i = WAKE_COUNT; i >= 1; i--) {
-      const t = i / (WAKE_COUNT + 1);
-      const alpha = strength * 0.62 * (1 - t);
-      if (alpha < 0.015) continue;
-      ctx.globalAlpha = alpha;
-      ctx.lineWidth = wave.thickness * (0.5 + 0.35 * (1 - t));
-      strokePoints(
+    ctx.strokeStyle = rgba(ridge, 1);
+    strokeCrestRun(
+      ctx,
+      pts,
+      (p) => p.env > 0.08,
+      (p) => strength * 0.42 * p.env,
+      () => (wave.chop ? 0.85 : 1.25) * scale * 1.7
+    );
+
+    const wakeSteps = wave.chop ? 2 : 3;
+    const wakeGap = 5 + 16 * scale;
+    for (let w = wakeSteps; w >= 1; w--) {
+      const wt = w / (wakeSteps + 1);
+      const wakePts = buildCrest(wave, y - wakeGap * w, scale * (1 - wt * 0.2), time);
+      ctx.strokeStyle = rgba(foam, 1);
+      strokeCrestRun(
         ctx,
-        wavePoints(wave, wave.y - wakeGap * i, width, time, 1 - t * 0.2)
+        wakePts,
+        (p) => p.foam > 0.26,
+        (p) => strength * p.foam * 0.28 * (1 - wt),
+        (p) => (0.6 + p.foam * 1.4) * scale * (1 - wt * 0.35)
       );
     }
 
-    ctx.globalAlpha = Math.min(1, strength * 1.15);
-    ctx.lineWidth = wave.thickness;
-    ctx.strokeStyle = rgba(body, 1);
-    strokePoints(ctx, crest);
+    ctx.strokeStyle = rgba(foam, 1);
+    strokeCrestRun(
+      ctx,
+      pts,
+      (p) => p.foam > 0.22,
+      (p) => strength * p.foam * 0.78,
+      (p) => (0.9 + p.foam * 2.1) * scale * (wave.chop ? 0.75 : 1)
+    );
 
     ctx.globalCompositeOperation = "lighter";
-    ctx.globalAlpha = strength * 0.55;
-    ctx.lineWidth = Math.max(0.7, wave.thickness * 0.45);
-    ctx.strokeStyle = rgba(foam, 1);
-    strokePoints(ctx, crest);
+    strokeCrestRun(
+      ctx,
+      pts,
+      (p) => p.foam > 0.55,
+      (p) => strength * (p.foam - 0.4) * 0.55,
+      (p) => (0.5 + p.foam) * scale
+    );
     ctx.globalCompositeOperation = "source-over";
   }
 
@@ -467,23 +566,45 @@ export function WaterCanvas() {
     let width = 0;
     let height = 0;
     let dpr = 1;
-    let waves: HorizonWave[] = [];
+    let waves: OceanWave[] = [];
     const shown = { ...waterPaletteAt(tRef.current) };
 
-    const spawnWave = (spreadInView = false): HorizonWave => ({
-      y: spreadInView ? Math.random() * (height + 40) - 20 : -30 - Math.random() * 80,
-      speed: 0.22 + Math.random() * 0.58,
-      amplitude: 4 + Math.random() * 11,
-      wavelength: 80 + Math.random() * 240,
-      phase: Math.random() * Math.PI * 2,
-      intensity: 0.42 + Math.random() * 0.55,
-      thickness: 1.45 + Math.random() * 1.85,
-      drift: 0.3 + Math.random() * 0.95,
-    });
+    const spawnWave = (
+      spreadInView = false,
+      chop = Math.random() > 0.4,
+      tHint?: number
+    ): OceanWave => {
+      const t = spreadInView
+        ? Math.max(0, Math.min(1.08, (tHint ?? Math.random()) + (Math.random() - 0.5) * 0.05))
+        : -0.06 - Math.random() * 0.12;
+      const span = chop
+        ? width * (0.28 + Math.random() * 0.55)
+        : width * (0.72 + Math.random() * 0.55);
+      return {
+        t,
+        speed: chop ? 0.00115 + Math.random() * 0.0014 : 0.00072 + Math.random() * 0.0009,
+        amp: chop ? 4 + Math.random() * 8 : 12 + Math.random() * 18,
+        len1: chop ? 38 + Math.random() * 70 : 120 + Math.random() * 200,
+        len2: chop ? 22 + Math.random() * 40 : 55 + Math.random() * 90,
+        len3: chop ? 12 + Math.random() * 22 : 28 + Math.random() * 44,
+        ph1: Math.random() * Math.PI * 2,
+        ph2: Math.random() * Math.PI * 2,
+        ph3: Math.random() * Math.PI * 2,
+        intensity: chop ? 0.32 + Math.random() * 0.45 : 0.4 + Math.random() * 0.5,
+        foamPhase: Math.random() * Math.PI * 2,
+        foamFreq: chop ? 0.018 + Math.random() * 0.03 : 0.008 + Math.random() * 0.016,
+        heading: (Math.random() - 0.5) * (chop ? 0.06 : 0.035),
+        drift: 0.22 + Math.random() * 0.7,
+        x0: Math.random() * width * 0.7 - span * 0.15,
+        span,
+        chop,
+      };
+    };
 
     const paintBase = () => {
-      const grad = ctx.createLinearGradient(0, 0, width * 0.35, height);
+      const grad = ctx.createLinearGradient(0, 0, 0, height);
       grad.addColorStop(0, rgba(shown.waterTop, 1));
+      grad.addColorStop(0.42, rgba(lerpRGB(shown.waterTop, shown.waterBot, 0.45), 1));
       grad.addColorStop(1, rgba(shown.waterBot, 1));
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, width, height);
@@ -498,8 +619,12 @@ export function WaterCanvas() {
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const count = Math.max(14, Math.round(height / 52));
-      waves = Array.from({ length: count }, (_, i) => spawnWave(i < count));
+      const swellN = Math.max(11, Math.round(height / 80));
+      const chopN = Math.max(14, Math.round(height / 62));
+      waves = [
+        ...Array.from({ length: swellN }, (_, i) => spawnWave(true, false, (i + 0.5) / swellN)),
+        ...Array.from({ length: chopN }, (_, i) => spawnWave(true, true, 0.28 + (i + 0.5) * 0.72 / chopN)),
+      ];
       paintBase();
     };
 
@@ -512,9 +637,9 @@ export function WaterCanvas() {
 
       if (!reduceMotion) {
         for (const wave of waves) {
-          wave.y += wave.speed;
-          if (wave.y > height + 40) {
-            Object.assign(wave, spawnWave());
+          wave.t += wave.speed;
+          if (wave.t > 1.18) {
+            Object.assign(wave, spawnWave(false, wave.chop));
           }
         }
         time += 0.012;
