@@ -183,7 +183,7 @@ export const content: Content = {
   experiences: [
     {
       title: "Robotics Audio DSP Engineer Intern",
-      company: "Tesla Optimus",
+      company: "Tesla",
       location: "Palo Alto, CA",
       date: "August 2026 - Present",
       link: "https://www.tesla.com/en_eu/AI",
@@ -264,7 +264,7 @@ export const content: Content = {
       date: "Aug. 2026",
       description: "I'll be interning as a Robotics Audio DSP Engineer at ",
       link: {
-        text: "Tesla Optimus",
+        text: "Tesla",
         url: "https://www.tesla.com/en_eu/AI",
       },
     },
