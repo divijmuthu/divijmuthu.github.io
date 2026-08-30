@@ -415,7 +415,7 @@ h1, h2, h3, h4, h5, h6 {
     filter: drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 38%, transparent));
   }
 
-  /* Classical section divider: full-width bar, center dot, sharp arrow terminals */
+  /* Thin rule: needle tips, a small bulge beside the center bead. */
   .section-rule {
     display: flex;
     align-items: center;
@@ -423,37 +423,20 @@ h1, h2, h3, h4, h5, h6 {
     color: color-mix(in srgb, var(--foreground) 90%, transparent);
   }
 
-  .section-rule__arrow {
-    flex-shrink: 0;
-    width: 20px;
-    height: 13px;
-    background: currentColor;
-  }
-
-  /* Swallowtail faces the bar; a negative margin pulls the 2px shaft into the
-     notch so the arrow and stretch read as one continuous stroke. */
-  .section-rule__arrow--left {
-    clip-path: polygon(0% 50%, 100% 0%, 70% 50%, 100% 100%);
-    margin-right: -6px;
-  }
-
-  .section-rule__arrow--right {
-    clip-path: polygon(100% 50%, 0% 0%, 30% 50%, 0% 100%);
-    margin-left: -6px;
-  }
-
-  .section-rule__stretch {
+  .section-rule__arm {
+    display: block;
     flex: 1;
-    height: 2px;
+    height: 6px;
     min-width: 1rem;
-    background: currentColor;
+    overflow: visible;
+    fill: currentColor;
   }
 
   .section-rule__dot {
     flex-shrink: 0;
-    width: 7px;
-    height: 7px;
-    margin: 0 0.35rem;
+    width: 6px;
+    height: 6px;
+    margin: 0 -1px;
     border-radius: 50%;
     background: currentColor;
   }
