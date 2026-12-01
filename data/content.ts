@@ -188,7 +188,7 @@ export const content: Content = {
       date: "August 2026 - Present",
       link: "https://www.tesla.com/en_eu/AI",
       description: [
-        "Stay tuned!",
+        "DOA and KWS!",
       ],
       tags: ["C", "MATLAB", "ONNX Runtime", "PyTorch", "QNX", "DSP", "Machine Learning", "CMake"],
     },
@@ -302,6 +302,7 @@ export const content: Content = {
     }
   ],
   technicalBooks: [
+    /*
     {
       title: "A Tour of C++, 3rd Edition",
       icon: "/images/books/cpp-logo.svg",
@@ -547,6 +548,7 @@ export const content: Content = {
       tags: ["Machine Learning", "PyTorch"],
       //notesUrl: "/notes/KRC_v2.pdf",
     },
+    */
   ],
   mediaReviews: [
     // Add your media reviews here!
