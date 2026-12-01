@@ -30,14 +30,14 @@ interface WaterStop extends WaterPalette {
   t: number;
 }
 
-// Morning leans seafoam-green, midday pastel blue, then warm dusk and soft night.
+// Morning leans seafoam-green, midday pastel blue, then warm golden dusk and soft night.
 const WATER_STOPS: WaterStop[] = [
   {
     t: 0.0,
-    waterTop: [180, 226, 212],
-    waterBot: [124, 198, 182],
-    stroke: [236, 251, 246],
-    strokeAlpha: 0.085,
+    waterTop: [154, 212, 196],
+    waterBot: [108, 186, 170],
+    stroke: [244, 255, 250],
+    strokeAlpha: 0.3,
     sky: [156, 214, 202],
     horizon: [208, 237, 230],
     body: [255, 238, 180],
@@ -45,10 +45,10 @@ const WATER_STOPS: WaterStop[] = [
   },
   {
     t: 0.26,
-    waterTop: [184, 224, 243],
-    waterBot: [136, 198, 230],
-    stroke: [246, 252, 255],
-    strokeAlpha: 0.085,
+    waterTop: [158, 208, 236],
+    waterBot: [112, 182, 222],
+    stroke: [248, 253, 255],
+    strokeAlpha: 0.3,
     sky: [162, 212, 240],
     horizon: [216, 239, 251],
     body: [255, 241, 184],
@@ -56,21 +56,21 @@ const WATER_STOPS: WaterStop[] = [
   },
   {
     t: 0.5,
-    waterTop: [248, 200, 164],
-    waterBot: [230, 154, 124],
-    stroke: [255, 244, 230],
-    strokeAlpha: 0.1,
-    sky: [250, 200, 156],
-    horizon: [255, 220, 182],
-    body: [255, 170, 100],
-    cloud: [252, 226, 204],
+    waterTop: [168, 108, 26],
+    waterBot: [242, 192, 68],
+    stroke: [255, 232, 150],
+    strokeAlpha: 0.26,
+    sky: [224, 158, 72],
+    horizon: [248, 206, 128],
+    body: [255, 196, 92],
+    cloud: [254, 232, 186],
   },
   {
     t: 0.72,
-    waterTop: [152, 132, 174],
-    waterBot: [100, 90, 146],
-    stroke: [228, 214, 240],
-    strokeAlpha: 0.11,
+    waterTop: [132, 112, 162],
+    waterBot: [94, 84, 142],
+    stroke: [232, 218, 248],
+    strokeAlpha: 0.22,
     sky: [124, 108, 162],
     horizon: [186, 146, 172],
     body: [232, 222, 244],
@@ -78,10 +78,10 @@ const WATER_STOPS: WaterStop[] = [
   },
   {
     t: 1.0,
-    waterTop: [42, 62, 102],
-    waterBot: [22, 36, 68],
-    stroke: [144, 184, 226],
-    strokeAlpha: 0.12,
+    waterTop: [30, 48, 86],
+    waterBot: [18, 32, 62],
+    stroke: [148, 190, 236],
+    strokeAlpha: 0.2,
     sky: [26, 40, 70],
     horizon: [46, 66, 108],
     body: [232, 238, 250],
@@ -259,217 +259,6 @@ function phaseFor(t: number): "light" | "evening" | "dark" {
 /* Component                                                           */
 /* ------------------------------------------------------------------ */
 
-/* ------------------------------------------------------------------ */
-/* Natural-ocean experiment — perspective swells, chop, breaking foam.
-   Looked worse in practice; kept for possible future use. Live renderer
-   is the simple horizontal waves below.
-   ------------------------------------------------------------------ */
-/*
-interface OceanWave {
-  t: number;
-  speed: number;
-  amp: number;
-  len1: number;
-  len2: number;
-  len3: number;
-  ph1: number;
-  ph2: number;
-  ph3: number;
-  intensity: number;
-  foamPhase: number;
-  foamFreq: number;
-  heading: number;
-  drift: number;
-  x0: number;
-  span: number;
-  chop: boolean;
-}
-
-interface CrestPt {
-  x: number;
-  y: number;
-  env: number;
-  foam: number;
-}
-
-function horizonY(height: number) {
-  return Math.min(86, height * 0.11);
-}
-
-function projectWaveY(t: number, horizon: number, height: number) {
-  return horizon + Math.pow(Math.max(t, 0), 1.42) * (height + 36 - horizon);
-}
-
-function depthScale(t: number) {
-  return 0.14 + 0.86 * Math.pow(Math.min(Math.max(t, 0), 1.08), 0.9);
-}
-
-function waveTravelFade(t: number, chop: boolean) {
-  const enter = smoothstep(-0.05, 0.07, t);
-  const leave = 1 - smoothstep(1.02, 1.2, t);
-  const near = chop ? smoothstep(0.2, 0.46, t) : 1;
-  return enter * leave * near;
-}
-
-function crestOffset(wave: OceanWave, x: number, time: number, scale: number) {
-  const th = x / wave.len1 + wave.ph1 + time * wave.drift;
-  const primary = Math.sin(th) + 0.28 * Math.sin(2 * th + 0.35);
-  return (
-    primary * wave.amp * 0.5 * scale +
-    Math.sin(x / wave.len2 + wave.ph2 + time * wave.drift * 1.32) * wave.amp * 0.28 * scale +
-    Math.sin(x / wave.len3 + wave.ph3 - time * wave.drift * 0.5) * wave.amp * 0.16 * scale +
-    wave.heading * (x - wave.x0 - wave.span * 0.5)
-  );
-}
-
-function foamAlong(wave: OceanWave, x: number, env: number, time: number) {
-  const a = 0.5 + 0.5 * Math.sin(x * wave.foamFreq + wave.foamPhase + time * 0.32);
-  const b = 0.5 + 0.5 * Math.sin(x * wave.foamFreq * 0.47 + wave.foamPhase * 1.8);
-  const patch = Math.pow(a, 1.55) * (0.45 + 0.55 * Math.pow(b, 1.25));
-  return env * wave.intensity * (0.08 + 0.92 * patch);
-}
-
-function buildCrest(wave: OceanWave, y: number, scale: number, time: number): CrestPt[] {
-  const pts: CrestPt[] = [];
-  const xEnd = wave.x0 + wave.span;
-  for (let x = wave.x0; x <= xEnd; x += 8) {
-    const u = (x - wave.x0) / Math.max(wave.span, 1);
-    const env = smoothstep(0, 0.14, u) * (1 - smoothstep(0.86, 1, u));
-    if (env < 0.02) continue;
-    pts.push({
-      x,
-      y: y + crestOffset(wave, x, time, scale * env),
-      env,
-      foam: foamAlong(wave, x, env, time),
-    });
-  }
-  return pts;
-}
-
-Spawn mixed swells + chop in world-t (0 at horizon → 1 at camera), sort far-to-near,
-fill a darker trough face, stroke foam only in breaking patches, recycle when t > 1.18.
-Vertical water gradient instead of the diagonal base fill.
-*/
-
-interface HorizonWave {
-  y: number;
-  speed: number;
-  amplitude: number;
-  wavelength: number;
-  phase: number;
-  intensity: number;
-  thickness: number;
-  drift: number;
-}
-
-const WAVE_STEP = 10;
-const WAKE_COUNT = 3;
-
-function waveSample(wave: HorizonWave, x: number, y: number, time: number, ampScale: number) {
-  return (
-    y +
-    Math.sin(x / wave.wavelength + wave.phase + time * wave.drift) * wave.amplitude * ampScale
-  );
-}
-
-function wavePoints(
-  wave: HorizonWave,
-  y: number,
-  width: number,
-  time: number,
-  ampScale: number
-) {
-  const pts: { x: number; y: number }[] = [];
-  for (let x = 0; x <= width; x += WAVE_STEP) {
-    pts.push({ x, y: waveSample(wave, x, y, time, ampScale) });
-  }
-  if (pts[pts.length - 1].x !== width) {
-    pts.push({ x: width, y: waveSample(wave, width, y, time, ampScale) });
-  }
-  return pts;
-}
-
-function strokePoints(ctx: CanvasRenderingContext2D, pts: { x: number; y: number }[]) {
-  ctx.beginPath();
-  ctx.moveTo(pts[0].x, pts[0].y);
-  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-  ctx.stroke();
-}
-
-function waveEdgeFade(y: number, height: number) {
-  return smoothstep(-28, 22, y) * (1 - smoothstep(height - 22, height + 36, y));
-}
-
-function drawHorizonWaves(
-  ctx: CanvasRenderingContext2D,
-  waves: HorizonWave[],
-  width: number,
-  height: number,
-  time: number,
-  palette: WaterPalette
-) {
-  const foam: RGB = [
-    palette.stroke[0] * 0.55 + 255 * 0.45,
-    palette.stroke[1] * 0.55 + 255 * 0.45,
-    palette.stroke[2] * 0.55 + 255 * 0.45,
-  ];
-  const body: RGB = [
-    palette.waterBot[0] * 0.18 + palette.stroke[0] * 0.82,
-    palette.waterBot[1] * 0.18 + palette.stroke[1] * 0.82,
-    palette.waterBot[2] * 0.18 + palette.stroke[2] * 0.82,
-  ];
-
-  ctx.save();
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-
-  for (const wave of waves) {
-    const fade = waveEdgeFade(wave.y, height);
-    if (fade < 0.012) continue;
-
-    const wakeGap = 6 + wave.speed * 10;
-    const crest = wavePoints(wave, wave.y, width, time, 1);
-    const strength = wave.intensity * fade * 0.7;
-
-    ctx.fillStyle = rgba(body, 1);
-    ctx.globalAlpha = strength * 0.2;
-    ctx.beginPath();
-    ctx.moveTo(crest[0].x, crest[0].y);
-    for (let i = 1; i < crest.length; i++) ctx.lineTo(crest[i].x, crest[i].y);
-    const back = wavePoints(wave, wave.y - wakeGap, width, time, 0.88);
-    for (let i = back.length - 1; i >= 0; i--) ctx.lineTo(back[i].x, back[i].y);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = rgba(body, 1);
-    for (let i = WAKE_COUNT; i >= 1; i--) {
-      const t = i / (WAKE_COUNT + 1);
-      const alpha = strength * 0.62 * (1 - t);
-      if (alpha < 0.015) continue;
-      ctx.globalAlpha = alpha;
-      ctx.lineWidth = wave.thickness * (0.5 + 0.35 * (1 - t));
-      strokePoints(
-        ctx,
-        wavePoints(wave, wave.y - wakeGap * i, width, time, 1 - t * 0.2)
-      );
-    }
-
-    ctx.globalAlpha = Math.min(1, strength * 1.15);
-    ctx.lineWidth = wave.thickness;
-    ctx.strokeStyle = rgba(body, 1);
-    strokePoints(ctx, crest);
-
-    ctx.globalCompositeOperation = "lighter";
-    ctx.globalAlpha = strength * 0.55;
-    ctx.lineWidth = Math.max(0.7, wave.thickness * 0.45);
-    ctx.strokeStyle = rgba(foam, 1);
-    strokePoints(ctx, crest);
-    ctx.globalCompositeOperation = "source-over";
-  }
-
-  ctx.restore();
-}
-
 function readInitialT(): number {
   if (typeof window === "undefined") return 0.22;
   const stored = parseFloat(localStorage.getItem("timeOfDay") || "");
@@ -516,6 +305,7 @@ export default function AmbientProvider({
     el.style.setProperty("--background", rgb(ui.bg));
     el.style.setProperty("--water-top", rgb(water.waterTop));
     el.style.setProperty("--water-bot", rgb(water.waterBot));
+    el.style.setProperty("--pattern-color", rgba(water.stroke, water.strokeAlpha));
     el.style.setProperty("--sidebar-bg", rgb(ui.sidebar));
     el.style.setProperty("--item-bg", rgb(ui.item));
     el.style.setProperty("--section-bg", rgba(ui.item, ui.sectionA));
@@ -542,116 +332,10 @@ export default function AmbientProvider({
   );
 }
 
-export function WaterCanvas() {
-  const { tRef } = useTimeOfDay();
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const reduceMotion =
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    let width = 0;
-    let height = 0;
-    let dpr = 1;
-    let waves: HorizonWave[] = [];
-    const shown = { ...waterPaletteAt(tRef.current) };
-
-    const spawnWave = (spreadInView = false): HorizonWave => ({
-      y: spreadInView ? Math.random() * (height + 40) - 20 : -30 - Math.random() * 80,
-      speed: 0.22 + Math.random() * 0.58,
-      amplitude: 4 + Math.random() * 11,
-      wavelength: 80 + Math.random() * 240,
-      phase: Math.random() * Math.PI * 2,
-      intensity: 0.42 + Math.random() * 0.55,
-      thickness: 1.45 + Math.random() * 1.85,
-      drift: 0.3 + Math.random() * 0.95,
-    });
-
-    const paintBase = () => {
-      const grad = ctx.createLinearGradient(0, 0, width * 0.35, height);
-      grad.addColorStop(0, rgba(shown.waterTop, 1));
-      grad.addColorStop(1, rgba(shown.waterBot, 1));
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, width, height);
-    };
-
-    const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const rect = canvas.getBoundingClientRect();
-      width = Math.max(1, rect.width);
-      height = Math.max(1, rect.height);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const count = Math.max(14, Math.round(height / 52));
-      waves = Array.from({ length: count }, (_, i) => spawnWave(i < count));
-      paintBase();
-    };
-
-    let time = 0;
-    let raf = 0;
-
-    const advance = () => {
-      paintBase();
-      drawHorizonWaves(ctx, waves, width, height, time, shown);
-
-      if (!reduceMotion) {
-        for (const wave of waves) {
-          wave.y += wave.speed;
-          if (wave.y > height + 40) {
-            Object.assign(wave, spawnWave());
-          }
-        }
-        time += 0.012;
-      }
-    };
-
-    const step = () => {
-      const target = waterPaletteAt(tRef.current);
-      const ease = 0.04;
-      shown.waterTop = lerpRGB(shown.waterTop, target.waterTop, ease);
-      shown.waterBot = lerpRGB(shown.waterBot, target.waterBot, ease);
-      shown.stroke = lerpRGB(shown.stroke, target.stroke, ease);
-      shown.strokeAlpha = lerp(shown.strokeAlpha, target.strokeAlpha, ease);
-      shown.body = lerpRGB(shown.body, target.body, ease);
-      shown.cloud = lerpRGB(shown.cloud, target.cloud, ease);
-      advance();
-      raf = requestAnimationFrame(step);
-    };
-
-    resize();
-    window.addEventListener("resize", resize);
-
-    if (reduceMotion) {
-      advance();
-    } else {
-      raf = requestAnimationFrame(step);
-    }
-
-    const onVisibility = () => {
-      if (document.hidden) cancelAnimationFrame(raf);
-      else if (!reduceMotion) raf = requestAnimationFrame(step);
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", resize);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, [tRef]);
-
+export function SeigaihaBackdrop() {
   return (
-    <canvas
-      ref={canvasRef}
-      className="water-canvas pointer-events-none fixed inset-y-0 left-0 right-0 z-0 h-full w-full lg:left-1/3 lg:w-2/3 xl:left-1/4 xl:w-3/4"
+    <div
+      className="seigaiha-backdrop pointer-events-none fixed inset-y-0 left-0 right-0 z-0 h-full w-full lg:left-1/3 lg:w-2/3 xl:left-1/4 xl:w-3/4"
       aria-hidden
     />
   );

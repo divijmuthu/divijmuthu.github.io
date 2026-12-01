@@ -505,16 +505,47 @@ a {
   transition: color 0.5s ease;
 }
 
-/* ----- Drifting clouds ----- */
-/* Water canvas fallback until JS paints the first frame. */
-.water-canvas {
+/* ----- Sliding seigaiha wallpaper backdrop ----- */
+.seigaiha-backdrop {
   background: linear-gradient(
-    165deg,
-    var(--water-top, #b4e2d4) 0%,
-    var(--water-bot, #7cc6b6) 100%
+    180deg,
+    var(--water-top, #9ed0ec) 0%,
+    var(--water-bot, #70b6de) 100%
   );
+  overflow: hidden;
 }
 
+.seigaiha-backdrop::before {
+  --seigaiha-w: 84px;
+  --seigaiha-h: 42px;
+  content: "";
+  position: absolute;
+  inset: calc(var(--seigaiha-w) * -2);
+  background-color: var(--pattern-color, rgba(248, 253, 255, 0.3));
+  -webkit-mask-image: url("/images/seigaiha-tile.svg");
+  mask-image: url("/images/seigaiha-tile.svg");
+  -webkit-mask-size: var(--seigaiha-w) var(--seigaiha-h);
+  mask-size: var(--seigaiha-w) var(--seigaiha-h);
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  animation: seigaiha-drift 18s linear infinite;
+  will-change: transform;
+}
+
+@keyframes seigaiha-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(
+      calc(var(--seigaiha-w) * -1),
+      calc(var(--seigaiha-h) * -1),
+      0
+    );
+  }
+}
+
+/* ----- Drifting clouds ----- */
 @keyframes ambient-cloud-drift {
   0% {
     transform: translateX(0);
@@ -535,7 +566,8 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ambient-cloud {
+  .ambient-cloud,
+  .seigaiha-backdrop::before {
     animation: none;
   }
 }
